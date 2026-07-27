@@ -214,43 +214,43 @@
         "type": "github"
       }
     },
-    "rhemawave": {
+    "radiantwave": {
       "inputs": {
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1782591778,
-        "narHash": "sha256-Aw9vAwpKkaSbreK3KlfRygV+pez0l61vBGvNdYqdEpM=",
+        "lastModified": 1783043179,
+        "narHash": "sha256-xM9urjATOaAGPNpxVG3ApUq2MMrC6/IFeBeeNYgX7x4=",
         "ref": "refs/heads/main",
-        "rev": "9f8212cf550b7c2cb1f41e5540cc6e68be62ee72",
-        "revCount": 189,
+        "rev": "6ad6516a74612f87a5176146106c4fe289fe4689",
+        "revCount": 206,
         "type": "git",
-        "url": "https://codeberg.org/RhemaWave-Technologies/RhemaWave.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       },
       "original": {
         "type": "git",
-        "url": "https://codeberg.org/RhemaWave-Technologies/RhemaWave.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       }
     },
-    "rhemawave-dev": {
+    "radiantwave-dev": {
       "inputs": {
         "flake-utils": "flake-utils_2",
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1783810010,
-        "narHash": "sha256-LGEvcPYqIenopOSCg/GzvXPF1dJCtqTwd5rJQDLAfvg=",
+        "lastModified": 1785176077,
+        "narHash": "sha256-Jz0GXE2Mm5g3MK8taZcbcow4iRgejDfJZbGnAnub5uU=",
         "ref": "dev",
-        "rev": "cbb10ecda31f855fedd6034a7f2040c1a65f1e17",
-        "revCount": 226,
+        "rev": "b1a5a670ab0ba201f4a6b090b81558d3a228a4fb",
+        "revCount": 230,
         "type": "git",
-        "url": "https://codeberg.org/RhemaWave-Technologies/RhemaWave.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       },
       "original": {
         "ref": "dev",
         "type": "git",
-        "url": "https://codeberg.org/RhemaWave-Technologies/RhemaWave.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       }
     },
     "root": {
@@ -259,8 +259,8 @@
         "nixos-facter-modules": "nixos-facter-modules",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_2",
-        "rhemawave": "rhemawave",
-        "rhemawave-dev": "rhemawave-dev"
+        "radiantwave": "radiantwave",
+        "radiantwave-dev": "radiantwave-dev"
       }
     },
     "systems": {
