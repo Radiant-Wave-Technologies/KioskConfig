@@ -6,11 +6,11 @@
 }:
 let
   targetSystem =
-    self.nixosConfigurations.rhemawavekiosk-dev.config.system.build.toplevel;
+    self.nixosConfigurations.radiantwavekiosk-dev.config.system.build.toplevel;
 
   # 🔧 FIX: prebuilt disko script (restores v1.0.1 behavior)
   diskoScript =
-    self.nixosConfigurations.rhemawavekiosk-dev.config.system.build.diskoScript;
+    self.nixosConfigurations.radiantwavekiosk-dev.config.system.build.diskoScript;
 in
 {
   nix.settings = {
@@ -109,7 +109,7 @@ in
       # 🔧 FIX: use prebuilt script instead of runtime disko eval
       ${diskoScript}
 
-      echo "Installing RhemaWave"
+      echo "Installing RadiantWave"
       echo "Closure Path: ${targetSystem}"
 
       nixos-install \

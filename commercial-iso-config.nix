@@ -6,12 +6,12 @@
 }:
 let
   # TODO: Parameterize this to combine with iso-config.nix
-  # Currently hardcoded to rhemawavekiosk-commercial; should accept target config as param
+  # Currently hardcoded to radiantwavekiosk-commercial; should accept target config as param
   targetSystem =
-    self.nixosConfigurations.rhemawavekiosk-commercial.config.system.build.toplevel;
+    self.nixosConfigurations.radiantwavekiosk-commercial.config.system.build.toplevel;
 
   diskoScript =
-    self.nixosConfigurations.rhemawavekiosk-commercial.config.system.build.diskoScript;
+    self.nixosConfigurations.radiantwavekiosk-commercial.config.system.build.diskoScript;
 in
 {
   nix.settings = {
@@ -105,7 +105,7 @@ in
 
   ${diskoScript}
 
-  echo "Installing RhemaWave"
+  echo "Installing RadiantWave"
   echo "Closure Path: ${targetSystem}"
 
   nixos-install \

@@ -6,10 +6,10 @@
 }:
 let
   targetSystem =
-    self.nixosConfigurations.rhemawavekiosk.config.system.build.toplevel;
+    self.nixosConfigurations.radiantwavekiosk.config.system.build.toplevel;
 
   diskoScript =
-    self.nixosConfigurations.rhemawavekiosk.config.system.build.diskoScript;
+    self.nixosConfigurations.radiantwavekiosk.config.system.build.diskoScript;
 in
 {
   nix.settings = {
@@ -104,7 +104,7 @@ script = ''
 
       ${diskoScript}
 
-      echo "Installing RhemaWave"
+      echo "Installing RadiantWave"
       echo "Closure Path: ${targetSystem}"
 
       nixos-install \

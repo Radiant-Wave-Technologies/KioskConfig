@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CONFIG="rhemawavekiosk-rpi"
+CONFIG="radiantwavekiosk-rpi"
 VARIANT=""
 
 for arg in "$@"; do
     case "$arg" in
-        --dev) CONFIG="rhemawavekiosk-rpi-dev"; VARIANT="-dev" ;;
+        --dev) CONFIG="radiantwavekiosk-rpi-dev"; VARIANT="-dev" ;;
         *) echo "Unknown arg: $arg"; exit 1 ;;
     esac
 done

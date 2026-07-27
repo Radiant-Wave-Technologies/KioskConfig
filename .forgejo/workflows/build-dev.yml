@@ -25,16 +25,16 @@ jobs:
         with:
           token: ${{ secrets.TOKEN }}
 
-      - name: Update rhemawave-dev
+      - name: Update radiantwave-dev
         run: |
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          nix flake update rhemawave-dev
+          nix flake update radiantwave-dev
 
         # This builds the system closure
       - name: Build dev VM
         run: |
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          nix build -L .#nixosConfigurations.rhemawavekiosk-dev.config.system.build.toplevel
+          nix build -L .#nixosConfigurations.radiantwavekiosk-dev.config.system.build.toplevel
 
         # If the closure builds, it's valid, even if incorrect and something is wrong.
         # That's why we build the ISO next, even for the dev branch, for testing
@@ -48,9 +48,9 @@ jobs:
         run: |
           git config user.email "ci@radiantwavetech.com"
           git config user.name "RadiantWave CI"
-          git remote set-url origin https://oauth2:${{ secrets.FORGEJO_TOKEN }}@codeberg.org/RhemaWave-Technologies/KioskConfig.git
+          git remote set-url origin https://oauth2:${{ secrets.FORGEJO_TOKEN }}@gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git
           git add flake.lock
-          git commit -m "chore: update rhemawave-dev to latest dev" || echo "Nothing to commit"
+          git commit -m "chore: update radiantwave-dev to latest dev" || echo "Nothing to commit"
           git push
 
       - name: Notify
@@ -64,4 +64,4 @@ jobs:
           subject: "${{ job.status == 'success' && '✅' || '❌' }} KioskConfig dev build ${{ job.status }}"
           to: cnclack@pm.me
           from: ci@radiantwavetech.com
-          body: "KioskConfig dev build ${{ job.status }} — rhemawave-dev updated and arstifacts copied to /ssd/radiantwave/build/"
+          body: "KioskConfig dev build ${{ job.status }} — radiantwave-dev updated and arstifacts copied to /ssd/radiantwave/build/"
