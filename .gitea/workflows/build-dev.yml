@@ -12,13 +12,12 @@
 # at the system closure level, not at the branch level of
 # this repository.
 on:
-  workflow_dispatch:
-  repository_dispatch:
-    types:
-      - radiantwave-dev-built
+  push:
+    branches:
+      - dev
 jobs:
   update-and-build:
-    runs-on: neils-server-runner
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
