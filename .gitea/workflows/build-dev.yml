@@ -53,7 +53,7 @@ jobs:
           git push
 
       - name: Copy ISO to fileserver
-          scp result/images/* radiantwave-infra:/mnt/infrastructure_data/files/images/
+        run: scp result/images/* radiantwave-infra:/mnt/infrastructure_data/files/images/
 
       - name: Notify
         if: always()
