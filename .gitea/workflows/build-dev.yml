@@ -1,23 +1,10 @@
-# This workflow generates dev-iso any time RadiantWave is updated.
-# When RadiantWave recieves a PR, a workflow is triggered that builds
-# the application. If that succeeds, then this workflow is triggered
-# to build the dev-iso for testing on a dev machine. The iso image is
-# spit into /ssd/radiantwave/builds/ and is timestamped.
-#
-# This action is not meant to be run any time code is pushed to
-# KioskConfig, instead, it is strictly a "response" action.
-#
-# Remember: KioskConfig only has the main branch, because
-# the split between production and development happens
-# at the system closure level, not at the branch level of
-# this repository.
 on:
   push:
     branches:
       - dev
 jobs:
   update-and-build:
-    runs-on: ubuntu-latest
+    runs-on: radiantwave-actions
     steps:
       - name: Checkout
         uses: actions/checkout@v6
