@@ -8,9 +8,9 @@ jobs:
     steps:
       - name: Print Environment
         run: |
-          which nix 
-          which node 
-          which npm
+          which nix || echo "nix not in PATH"
+          which node || echo "node not in PATH"
+          which npm || echo "npm not in PATH"
 
       - name: Checkout
         uses: actions/checkout@v6
@@ -39,7 +39,7 @@ jobs:
         run: |
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           nix build -L .#nixosConfigurations.dev-iso.config.system.build.isoImage
-          cp -rL result/iso/*.iso /ssd/radiantwave/build/radiantwave-kiosk-iso-dev-$(date +%Y-%m-%d_%H-%M-%S)
+          cp -rL result/iso/*.iso /ssd/radiantwave/build/radiantwave-kiosk-iso-dev-$(date +%Y-%m-%d_%H-%M-%S).iso
 
       - name: Commit updated flake.lock
         run: |
@@ -51,7 +51,7 @@ jobs:
           git push
 
       - name: Copy ISO to fileserver
-        run: scp result/images/* radiantwave-infra:/mnt/infrastructure_data/files/images/
+        run: scp result/iso/* radiantwave-infra:/mnt/infrastructure_data/files/images/
 
       - name: Notify
         if: always()
