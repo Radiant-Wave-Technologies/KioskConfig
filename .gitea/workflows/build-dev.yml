@@ -42,7 +42,7 @@ jobs:
         run: |
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           nix build -L .#nixosConfigurations.dev-iso.config.system.build.isoImage
-          cp -rL result/iso/*.iso /ssd/radiantwave/build/radiantwave-kiosk-iso-dev-$(date +%Y%m%d-%H%M%S)
+          cp -rL result/iso/*.iso /ssd/radiantwave/build/radiantwave-kiosk-iso-dev-$(date +%Y-%m-%d_%H-%M-%S)
 
       - name: Commit updated flake.lock
         run: |
@@ -53,6 +53,9 @@ jobs:
           git commit -m "chore: update radiantwave-dev to latest dev" || echo "Nothing to commit"
           git push
 
+      - name: Copy ISO to fileserver
+          scp result/images/* radiantwave-infra:/mnt/infrastructure_data/files/images/
+
       - name: Notify
         if: always()
         uses: https://github.com/dawidd6/action-send-mail@v3
@@ -62,6 +65,6 @@ jobs:
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_PASSWORD }}
           subject: "${{ job.status == 'success' && '✅' || '❌' }} KioskConfig dev build ${{ job.status }}"
-          to: cnclack@pm.me
+          to: nclack@radiantwavetech.com
           from: ci@radiantwavetech.com
           body: "KioskConfig dev build ${{ job.status }} — radiantwave-dev updated and arstifacts copied to /ssd/radiantwave/build/"
