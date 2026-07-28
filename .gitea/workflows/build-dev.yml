@@ -37,8 +37,8 @@ jobs:
             experimental-features = nix-command flakes
 
       - name: Configure git auth for Gitea
-          run: |
-            git config --global url."https://oauth2:${{ secrets.GIT_TOKEN }}@gitea.radiantwavetech.com/".insteadOf "https://gitea.radiantwavetech.com/"
+        run: |
+          git config --global url."https://oauth2:${{ secrets.GIT_TOKEN }}@gitea.radiantwavetech.com/".insteadOf "https://gitea.radiantwavetech.com/"
 
       - name: Update radiantwave-dev
         run: |
