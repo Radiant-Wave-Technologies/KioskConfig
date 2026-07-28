@@ -6,6 +6,11 @@ jobs:
   update-and-build:
     runs-on: radiantwave-actions
     steps:
+      - name: Print Environment
+        run: which nix 
+        run: which node 
+        run: which npm
+        
       - name: Checkout
         uses: actions/checkout@v6
 
