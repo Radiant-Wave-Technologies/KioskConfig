@@ -48,6 +48,7 @@ jobs:
         # This builds the system closure
       - name: Build dev VM
         run: |
+          export NIXPKGS_ALLOW_UNFREE=1
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           nix build -L --impure .#nixosConfigurations.radiantwavekiosk-dev.config.system.build.toplevel
 
@@ -55,6 +56,7 @@ jobs:
         # That's why we build the ISO next, even for the dev branch, for testing
       - name: Build dev ISO
         run: |
+          export NIXPKGS_ALLOW_UNFREE=1
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           nix build -L --impure .#nixosConfigurations.dev-iso.config.system.build.isoImage
           cp -rL result/iso/*.iso /ssd/radiantwave/build/radiantwave-kiosk-iso-dev-$(date +%Y-%m-%d_%H-%M-%S).iso
