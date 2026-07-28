@@ -63,7 +63,7 @@ jobs:
       - name: Copy ISO to fileserver
         run: |
           scp "${ISO_PATH}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/"${ISO_NAME}"
+            nclack@157.245.124.103:/mnt/infrastructure_data/files/images/"${ISO_NAME}"
 
       - name: Commit updated flake.lock
         run: |
