@@ -52,6 +52,8 @@ jobs:
 
           nix build -L --impure .#nixosConfigurations.dev-iso.config.system.build.isoImage
 
+          mkdir -p /home/runner/radiantwave
+
           ISO_NAME="radiantwave-kiosk-iso-dev-$(date +%Y-%m-%d_%H-%M-%S).iso"
           ISO_PATH="/home/runner/radiantwave/${ISO_NAME}"
 
