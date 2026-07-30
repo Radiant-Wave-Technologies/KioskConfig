@@ -33,6 +33,7 @@
           } // extraSpecialArgs;
 
           modules = [
+            { nixpkgs.config.allowUnfree = true; }
             ./configuration.nix
             disko.nixosModules.disko
             diskModule 

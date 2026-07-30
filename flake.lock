@@ -220,15 +220,16 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1783043179,
-        "narHash": "sha256-xM9urjATOaAGPNpxVG3ApUq2MMrC6/IFeBeeNYgX7x4=",
-        "ref": "refs/heads/main",
-        "rev": "6ad6516a74612f87a5176146106c4fe289fe4689",
-        "revCount": 206,
+        "lastModified": 1785359964,
+        "narHash": "sha256-yNy5efhrOkJEsB0+40dQIsJ0oSWTgQItutULGa6/wcU=",
+        "ref": "main",
+        "rev": "2e700212b9199e44554b15aae4e8632b4fc9b6a3",
+        "revCount": 242,
         "type": "git",
         "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       },
       "original": {
+        "ref": "main",
         "type": "git",
         "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       }
