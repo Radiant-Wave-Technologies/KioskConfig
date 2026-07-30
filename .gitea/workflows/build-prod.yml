@@ -41,9 +41,9 @@ jobs:
           cp -L result/iso/*.iso \
             "/home/runner/radiantwave/radiantwave-kiosk-commercial-iso-${ISO_DATE}.iso"
 
-          nix build -L --impure .#nixosConfigurations.radiantwavekiosk-rpi.config.system.build.sdImage
-          cp -L result/sd-image/*.img.zst \
-            "/home/runner/radiantwave/radiantwave-kiosk-rpi-${ISO_DATE}.img.zst"
+          # nix build -L --impure .#nixosConfigurations.radiantwavekiosk-rpi.config.system.build.sdImage
+          # cp -L result/sd-image/*.img.zst \
+          #   "/home/runner/radiantwave/radiantwave-kiosk-rpi-${ISO_DATE}.img.zst"
 
       - name: Copy outputs to fileserver
         run: |
