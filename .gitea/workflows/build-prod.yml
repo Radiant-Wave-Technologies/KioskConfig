@@ -118,7 +118,7 @@ jobs:
           git remote set-url origin https://oauth2:${{ secrets.GIT_TOKEN }}@gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git
 
           git add flake.lock
-          git commit -m "chore: update radiantwave to latest main" || echo "Nothing to commit"
+          git commit -m "chore: update radiantwave-dev to latest" || echo "Nothing to commit"
           git push
 
       # - name: Notify
