@@ -11,45 +11,105 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Configure git auth for Gitea
-        run: |
-          git config --global url."https://oauth2:${{ secrets.GIT_TOKEN }}@gitea.radiantwavetech.com/".insteadOf "https://gitea.radiantwavetech.com/"
+      # - name: Configure git auth for Gitea
+      #   run: |
+      #     git config --global url."https://oauth2:${{ secrets.GIT_TOKEN }}@gitea.radiantwavetech.com/".insteadOf "https://gitea.radiantwavetech.com/"
 
       - name: Update radiantwave
         run: |
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           nix flake update radiantwave
 
-      - name: Build ISO and image artifacts
+      - name: Prepare output directory
+        run: mkdir -p /home/runner/radiantwave
+
+      # --- Kiosk ISO ---
+      - name: Build kiosk ISO
         run: |
           export NIXPKGS_ALLOW_UNFREE=1
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-
-          mkdir -p /home/runner/radiantwave
-
-          ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
-
           nix build -L --impure .#nixosConfigurations.kiosk-iso.config.system.build.isoImage
-          cp -L result/iso/*.iso \
-            "/home/runner/radiantwave/radiantwave-iso-${ISO_DATE}.iso"
 
-          nix build -L --impure .#nixosConfigurations.android-iso.config.system.build.isoImage
-          cp -L result/iso/*.iso \
-            "/home/runner/radiantwave/radiantwave-android-iso-${ISO_DATE}.iso"
-
-          nix build -L --impure .#nixosConfigurations.commercial-iso.config.system.build.isoImage
-          cp -L result/iso/*.iso \
-            "/home/runner/radiantwave/radiantwave-commercial-iso-${ISO_DATE}.iso"
-
-          # Disable Raspberry Pi builds for speed, for now
-          # nix build -L --impure .#nixosConfigurations.radiantwavekiosk-rpi.config.system.build.sdImage
-          # cp -L result/sd-image/*.img.zst \
-          #   "/home/runner/radiantwave/radiantwave-rpi-${ISO_DATE}.img.zst"
-
-      - name: Copy outputs to fileserver
+      - name: Rename kiosk ISO
         run: |
-          scp /home/runner/radiantwave/* \
+          ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
+          FILENAME="radiantwave-iso-${ISO_DATE}.iso"
+          cp -L result/iso/*.iso "/home/runner/radiantwave/${FILENAME}"
+          echo "KIOSK_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
+
+      - name: Copy kiosk ISO to fileserver
+        run: |
+          scp "/home/runner/radiantwave/${KIOSK_ISO_FILENAME}" \
             nclack@157.245.124.103:/mnt/infrastructure_data/files/images/
+
+      - name: Cleanup kiosk ISO
+        run: rm -f "/home/runner/radiantwave/${KIOSK_ISO_FILENAME}"
+
+      # --- Android Kiosk ISO ---
+      - name: Build android kiosk ISO
+        run: |
+          export NIXPKGS_ALLOW_UNFREE=1
+          . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+          nix build -L --impure .#nixosConfigurations.android-iso.config.system.build.isoImage
+
+      - name: Rename android kiosk ISO
+        run: |
+          ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
+          FILENAME="radiantwave-android-iso-${ISO_DATE}.iso"
+          cp -L result/iso/*.iso "/home/runner/radiantwave/${FILENAME}"
+          echo "ANDROID_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
+
+      - name: Copy android kiosk ISO to fileserver
+        run: |
+          scp "/home/runner/radiantwave/${ANDROID_ISO_FILENAME}" \
+            nclack@157.245.124.103:/mnt/infrastructure_data/files/images/
+
+      - name: Cleanup android kiosk ISO
+        run: rm -f "/home/runner/radiantwave/${ANDROID_ISO_FILENAME}"
+
+      # --- Commercial Kiosk ISO ---
+      - name: Build commercial kiosk ISO
+        run: |
+          export NIXPKGS_ALLOW_UNFREE=1
+          . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+          nix build -L --impure .#nixosConfigurations.commercial-iso.config.system.build.isoImage
+
+      - name: Rename commercial kiosk ISO
+        run: |
+          ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
+          FILENAME="radiantwave-commercial-iso-${ISO_DATE}.iso"
+          cp -L result/iso/*.iso "/home/runner/radiantwave/${FILENAME}"
+          echo "COMMERCIAL_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
+
+      - name: Copy commercial kiosk ISO to fileserver
+        run: |
+          scp "/home/runner/radiantwave/${COMMERCIAL_ISO_FILENAME}" \
+            nclack@157.245.124.103:/mnt/infrastructure_data/files/images/
+
+      - name: Cleanup commercial kiosk ISO
+        run: rm -f "/home/runner/radiantwave/${COMMERCIAL_ISO_FILENAME}"
+
+      # --- Raspberry Pi image (disabled for speed, for now) ---
+      # - name: Build Raspberry Pi image
+      #   run: |
+      #     export NIXPKGS_ALLOW_UNFREE=1
+      #     . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+      #     nix build -L --impure .#nixosConfigurations.radiantwavekiosk-rpi.config.system.build.sdImage
+      #
+      # - name: Rename Raspberry Pi image
+      #   run: |
+      #     ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
+      #     FILENAME="radiantwave-rpi-${ISO_DATE}.img.zst"
+      #     cp -L result/sd-image/*.img.zst "/home/runner/radiantwave/${FILENAME}"
+      #     echo "RPI_IMAGE_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
+      #
+      # - name: Copy Raspberry Pi image to fileserver
+      #   run: |
+      #     scp "/home/runner/radiantwave/${RPI_IMAGE_FILENAME}" \
+      #       nclack@157.245.124.103:/mnt/infrastructure_data/files/images/
+      #
+      # - name: Cleanup Raspberry Pi image
+      #   run: rm -f "/home/runner/radiantwave/${RPI_IMAGE_FILENAME}"
 
       - name: Commit updated flake.lock
         run: |
@@ -61,20 +121,15 @@ jobs:
           git commit -m "chore: update radiantwave to latest main" || echo "Nothing to commit"
           git push
 
-      - name: Cleanup
-        run: |
-          rm -rf /home/runner/radiantwave/*
-          echo "Deleted all files in /home/runner/radiantwave/"
-
-      - name: Notify
-        if: always()
-        uses: https://github.com/dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 587
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
-          subject: "${{ job.status == 'success' && '✅' || '❌' }} KioskConfig main build ${{ job.status }}"
-          to: nclack@radiantwavetech.com
-          from: ci@radiantwavetech.com
-          body: "KioskConfig main build ${{ job.status }} — radiantwave updated and artifacts copied."
+      # - name: Notify
+      #   if: always()
+      #   uses: https://github.com/dawidd6/action-send-mail@v3
+      #   with:
+      #     server_address: smtp.gmail.com
+      #     server_port: 587
+      #     username: ${{ secrets.MAIL_USERNAME }}
+      #     password: ${{ secrets.MAIL_PASSWORD }}
+      #     subject: "${{ job.status == 'success' && '✅' || '❌' }} KioskConfig main build ${{ job.status }}"
+      #     to: nclack@radiantwavetech.com
+      #     from: ci@radiantwavetech.com
+      #     body: "KioskConfig main build ${{ job.status }} — radiantwave updated and artifacts copied."
