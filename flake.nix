@@ -133,7 +133,7 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-rpi-dev";
         };
         # === USB Images ===
-        # Kiosk USB
+        # Kiosk ISO
         kiosk-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
@@ -179,7 +179,7 @@
             })
           ];
         };
-        # kiosk rotated screen
+        # kiosk rotated screen ISO
         android-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
