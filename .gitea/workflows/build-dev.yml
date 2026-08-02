@@ -48,7 +48,7 @@ jobs:
           nix flake update radiantwave-dev
 
       - name: Prepare output directory
-        run: mkdir -p /home/runner/radiantwave
+        run: mkdir -p /mnt/actions_build_storage/outputs
 
       - name: Build dev ISO
         run: |
@@ -60,16 +60,16 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-kiosk-iso-dev-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/runner/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/mnt/actions_build_storage/outputs/${FILENAME}"
           echo "DEV_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
       - name: Copy dev ISO to fileserver
         run: |
-          scp "/home/runner/radiantwave/${DEV_ISO_FILENAME}" \
-            nclack@157.245.124.103:/mnt/infrastructure_data/files/images/
+          scp "/mnt/actions_build_storage/outputs/${DEV_ISO_FILENAME}" \
+            radiantwave-infra:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup dev ISO
-        run: rm -f "/home/runner/radiantwave/${DEV_ISO_FILENAME}"
+        run: rm -f "/mnt/actions_build_storage/outputs/${DEV_ISO_FILENAME}"
 
       - name: Commit updated flake.lock
         run: |
