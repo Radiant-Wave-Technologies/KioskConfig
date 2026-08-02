@@ -62,13 +62,6 @@
             ./configuration.nix
             radiantwave.nixosModules.default
             {
-              # system.autoUpgrade = {
-              #   enable = enableAutoUpgrade;
-              #   flake = upgradeFlakeRef;
-              #   dates = "*:00/10";
-              #   allowReboot = true;
-              #   flags = [ "--refresh" ];
-              # };
               boot.loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
               boot.loader.efi.canTouchEfiVariables = nixpkgs.lib.mkForce false;
               boot.loader.raspberry-pi.bootloader = "kernel";
@@ -88,6 +81,7 @@
       packages.x86_64-linux.radiantwavekiosk-dev = self.nixosConfigurations.radiantwavekiosk-dev.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavekiosk-commercial = self.nixosConfigurations.radiantwavekiosk-commercial.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavekiosk-android = self.nixosConfigurations.radiantwavekiosk-android.config.system.build.toplevel;
+      # Kiosk
       nixosConfigurations = {
         radiantwavekiosk = mkKioskSystem {
           system = "x86_64-linux";
@@ -96,6 +90,7 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk";
           extraModules = [];
         };
+        # Kiosk-dev
         radiantwavekiosk-dev = mkKioskSystem {
           system = "x86_64-linux";
           radiantwave = radiantwave-dev;
@@ -103,6 +98,7 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-dev";
           extraModules = [];
         };
+        # Commercial
         radiantwavekiosk-commercial = mkKioskSystem {
           system = "x86_64-linux";
           radiantwave = radiantwave;
@@ -110,6 +106,7 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-commercial";
           extraModules = [];
         };
+        # Commercial-dev
         radiantwavekiosk-commercial-dev = mkKioskSystem {
           system = "x86_64-linux";
           radiantwave = radiantwave;
@@ -117,6 +114,7 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-commercial";
           extraModules = [];
         };
+        # Kiosk - rotated screen for android displays
         radiantwavekiosk-android = mkKioskSystem {
           system = "x86_64-linux";
           radiantwave = radiantwave;
@@ -124,15 +122,19 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-android";
           extraModules = [./rotated_display.nix  ];
         };
+        # Raspberry pi 5
         radiantwavekiosk-rpi = mkRpiKioskSystem {
           radiantwave = radiantwave;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-rpi";
         };
+        # Raspberry pi 5 dev
         radiantwavekiosk-rpi-dev = mkRpiKioskSystem {
           radiantwave = radiantwave-dev;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-rpi-dev";
         };
-        usb-iso = nixpkgs.lib.nixosSystem {
+        # === USB Images ===
+        # Kiosk USB
+        kiosk-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
             inherit inputs;
@@ -154,7 +156,8 @@
             })
           ];
         };
-        commercial-usb-iso = nixpkgs.lib.nixosSystem {
+        # Commercial iso
+        commercial-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
             inherit inputs;
@@ -176,7 +179,7 @@
             })
           ];
         };
-
+        # kiosk rotated screen
         android-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
@@ -199,6 +202,7 @@
             })
           ];
         };
+        # Kiosk iso development branch
         dev-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
