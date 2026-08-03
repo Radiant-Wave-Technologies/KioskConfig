@@ -2,17 +2,8 @@
 set -euo pipefail
 
 CONFIG="radiantwavekiosk-rpi"
-VARIANT=""
-
-for arg in "$@"; do
-    case "$arg" in
-        --dev) CONFIG="radiantwavekiosk-rpi-dev"; VARIANT="-dev" ;;
-        *) echo "Unknown arg: $arg"; exit 1 ;;
-    esac
-done
-
-TIMESTAMP=$(date +"%m%d%Y-%H%M")
-FILENAME="radiantwave-kiosk-rpi${VARIANT}_${TIMESTAMP}.img.zst"
+TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
+FILENAME="radiantwave-raspberrypi-${TIMESTAMP}.img.zst"
 REPO="$(pwd)"
 NIX_STORE="kiosk-nix-store"
 
