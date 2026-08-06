@@ -3,10 +3,11 @@ on:
     branches:
       - dev
 
+  workflow_dispatch:
+
 jobs:
   update-and-build:
-    runs-on: radiantwave-actions
-
+    runs-on: build-server
     steps:
       # - name: Print Environment
       #   run: |
