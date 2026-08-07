@@ -61,9 +61,7 @@ in
 
   networking.networkmanager.enable = true;
 
-  nix.settings.access-tokens = {
-    "gitea.radiantwavetech.com" = "ff524968d31acc5c4da350d0884a87264d0e8881";
-  };
+  nix.settings.access-tokens = "gitea.radiantwavetech.com=ff524968d31acc5c4da350d0884a87264d0e8881";
 
   system.autoUpgrade = {
     enable = true;
