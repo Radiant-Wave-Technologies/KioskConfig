@@ -23,7 +23,7 @@ jobs:
           nix flake update radiantwave
 
       - name: Prepare output directory
-        run: mkdir -p /home/runner/radiantwave
+        run: mkdir -p /home/user/radiantwave
 
       # --- Kiosk ISO ---
       - name: Build kiosk ISO
@@ -36,16 +36,16 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-iso-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/runner/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
           echo "KIOSK_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
       - name: Copy kiosk ISO to fileserver
         run: |
-          scp "/home/runner/radiantwave/${KIOSK_ISO_FILENAME}" \
+          scp "/home/user/radiantwave/${KIOSK_ISO_FILENAME}" \
             radiantwave-infra:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup kiosk ISO
-        run: rm -f "/home/runner/radiantwave/${KIOSK_ISO_FILENAME}"
+        run: rm -f "/home/user/radiantwave/${KIOSK_ISO_FILENAME}"
 
       # --- Android Kiosk ISO ---
       - name: Build android kiosk ISO
@@ -58,16 +58,16 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-android-iso-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/runner/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
           echo "ANDROID_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
       - name: Copy android kiosk ISO to fileserver
         run: |
-          scp "/home/runner/radiantwave/${ANDROID_ISO_FILENAME}" \
+          scp "/home/user/radiantwave/${ANDROID_ISO_FILENAME}" \
             radiantwave-infra:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup android kiosk ISO
-        run: rm -f "/home/runner/radiantwave/${ANDROID_ISO_FILENAME}"
+        run: rm -f "/home/user/radiantwave/${ANDROID_ISO_FILENAME}"
 
       # --- Commercial Kiosk ISO ---
       - name: Build commercial kiosk ISO
@@ -80,16 +80,16 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-commercial-iso-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/runner/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
           echo "COMMERCIAL_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
       - name: Copy commercial kiosk ISO to fileserver
         run: |
-          scp "/home/runner/radiantwave/${COMMERCIAL_ISO_FILENAME}" \
+          scp "/home/user/radiantwave/${COMMERCIAL_ISO_FILENAME}" \
             radiantwave-infra:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup commercial kiosk ISO
-        run: rm -f "/home/runner/radiantwave/${COMMERCIAL_ISO_FILENAME}"
+        run: rm -f "/home/user/radiantwave/${COMMERCIAL_ISO_FILENAME}"
 
       # --- Raspberry Pi image (disabled for speed, for now) ---
       # - name: Build Raspberry Pi image
@@ -102,16 +102,16 @@ jobs:
       #   run: |
       #     ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
       #     FILENAME="radiantwave-rpi-${ISO_DATE}.img.zst"
-      #     cp -L result/sd-image/*.img.zst "/home/runner/radiantwave/${FILENAME}"
+      #     cp -L result/sd-image/*.img.zst "/home/user/radiantwave/${FILENAME}"
       #     echo "RPI_IMAGE_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
       #
       # - name: Copy Raspberry Pi image to fileserver
       #   run: |
-      #     scp "/home/runner/radiantwave/${RPI_IMAGE_FILENAME}" \
+      #     scp "/home/user/radiantwave/${RPI_IMAGE_FILENAME}" \
       #       radiantwave-infra:/mnt/infrastructure_data/files/images/
       #
       # - name: Cleanup Raspberry Pi image
-      #   run: rm -f "/home/runner/radiantwave/${RPI_IMAGE_FILENAME}"
+      #   run: rm -f "/home/user/radiantwave/${RPI_IMAGE_FILENAME}"
 
       - name: Commit updated flake.lock
         run: |
