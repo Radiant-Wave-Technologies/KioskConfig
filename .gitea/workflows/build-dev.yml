@@ -13,10 +13,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Update radiantwave
+      - name: Update radiantwave-dev
         run: |
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          nix flake update radiantwave
+          nix flake update radiantwave-dev
 
       - name: Prepare output directory
         run: mkdir -p /home/user/radiantwave
