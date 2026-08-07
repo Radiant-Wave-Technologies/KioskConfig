@@ -35,6 +35,7 @@
         nativeBuildInputs = [ pkgs.librsvg ];
 
         src = ./assets/RWT-Circular-Color-ForOnDark.svg;
+        dontUnpack = true;
 
         buildPhase = ''
           mkdir -p $out/share/plymouth/themes/radiantwave
