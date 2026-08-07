@@ -27,6 +27,9 @@ in
       export WLR_RENDERER=pixman
       export WLR_NO_HARDWARE_CURSORS=1
 
+      # Pin system audio to 100% and unmute before launching RadiantWave
+      ${pkgs.systemd}/bin/systemctl --user start radiantwave-audio-init.service || true
+
       exec dbus-run-session cage -- ${kioskscript} > /tmp/kiosk.log 2>&1
     fi
   '';
