@@ -10,6 +10,10 @@ jobs:
     runs-on: build-server
 
     steps:
+      - name: Configure git auth for Gitea
+        run: |
+          git config --global url."https://oauth2:${{ secrets.GIT_TOKEN }}@gitea.radiantwavetech.com/".insteadOf "https://gitea.radiantwavetech.com/"
+
       - name: Checkout
         uses: actions/checkout@v6
 
