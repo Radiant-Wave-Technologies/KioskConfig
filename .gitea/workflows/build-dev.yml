@@ -10,10 +10,6 @@ jobs:
     runs-on: build-server
 
     steps:
-      - name: Configure git auth for Gitea
-        run: |
-          git config --global url."https://oauth2:${{ secrets.GIT_TOKEN }}@gitea.radiantwavetech.com/".insteadOf "https://gitea.radiantwavetech.com/"
-
       - name: Checkout
         uses: actions/checkout@v6
 
@@ -35,7 +31,7 @@ jobs:
       - name: Rename kiosk ISO
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
-          FILENAME="radiantwave-dev-iso-${ISO_DATE}.iso"
+          FILENAME="radiantwave-kiosk-dev-iso-${ISO_DATE}.iso"
           cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
           echo "KIOSK_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
