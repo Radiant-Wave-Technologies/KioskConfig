@@ -200,11 +200,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1785967620,
-        "narHash": "sha256-IItrdb7Puk05RqOBWZYFC5X6Wl1sJmCfh5MWVHw5iMM=",
+        "lastModified": 1776877367,
+        "narHash": "sha256-EHq1/OX139R1RvBzOJ0aMRT3xnWyqtHBRUBuO1gFzjI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "b7c2ada94fe99c15b0dbcf4d11fd7850b957a436",
+        "rev": "0726a0ecb6d4e08f6adced58726b95db924cef57",
         "type": "github"
       },
       "original": {
@@ -240,18 +240,18 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1786149667,
-        "narHash": "sha256-BsfgWQanv3sGrpIV2ieM2lhIww9Pwv6DsqAI1moFS2A=",
+        "lastModified": 1785182856,
+        "narHash": "sha256-bvzVmlPpNzhbKcGgHRXnmxh2QJBDOMsCLTiCL3mkH/s=",
         "ref": "dev",
-        "rev": "c5dac1061187a6f914874e5de9e632530cf8c50d",
-        "revCount": 8,
+        "rev": "72f20d74a557a093102e7586d67c821e60fb087c",
+        "revCount": 231,
         "type": "git",
-        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-cpp.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       },
       "original": {
         "ref": "dev",
         "type": "git",
-        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-cpp.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       }
     },
     "root": {
