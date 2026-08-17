@@ -234,7 +234,7 @@
         "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
       }
     },
-    "radiantwave-dev": {
+    "radiantwave-legacy": {
       "inputs": {
         "flake-utils": "flake-utils_2",
         "nixpkgs": "nixpkgs_4"
@@ -242,16 +242,16 @@
       "locked": {
         "lastModified": 1786170011,
         "narHash": "sha256-Vx/3kwIQFRYDZQtVdcdGgJPnNa2Y44HRYZyJAeug6OI=",
-        "ref": "dev",
+        "ref": "main",
         "rev": "312f5e2a90e03f32ce61d6db54f46b9adac60933",
         "revCount": 250,
         "type": "git",
-        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
+        "url": "https://fb62d6c0cb4e2ca3b7ed6e08b4942c29ed071cef@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
       },
       "original": {
-        "ref": "dev",
+        "ref": "main",
         "type": "git",
-        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git"
+        "url": "https://fb62d6c0cb4e2ca3b7ed6e08b4942c29ed071cef@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
       }
     },
     "root": {
@@ -261,7 +261,7 @@
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_2",
         "radiantwave": "radiantwave",
-        "radiantwave-dev": "radiantwave-dev"
+        "radiantwave-legacy": "radiantwave-legacy"
       }
     },
     "systems": {
