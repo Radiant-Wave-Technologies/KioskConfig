@@ -119,7 +119,7 @@
           system = "x86_64-linux";
           radiantwave = radiantwave-legacy;
           diskModule = ./disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git#radiantwavekiosk";
+          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk";
           extraModules = [];
         };
         # Kiosk-dev
@@ -127,7 +127,7 @@
           system = "x86_64-linux";
           radiantwave = radiantwave;
           diskModule = ./disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git?ref=dev#radiantwavekiosk-dev";
+          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-dev";
           extraModules = [];
         };
         # Commercial
@@ -135,7 +135,7 @@
           system = "x86_64-linux";
           radiantwave = radiantwave-legacy;
           diskModule = ./commercial-disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git#radiantwavekiosk-commercial";
+          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-commercial";
           extraModules = [];
         };
         # Commercial-dev
@@ -143,7 +143,7 @@
           system = "x86_64-linux";
           radiantwave = radiantwave;
           diskModule = ./commercial-disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git?ref=dev#radiantwavekiosk-commercial";
+          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-commercial";
           extraModules = [];
         };
         # Kiosk - rotated screen for android displays
@@ -151,18 +151,18 @@
           system = "x86_64-linux";
           radiantwave = radiantwave-legacy;
           diskModule = ./disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git#radiantwavekiosk-android";
+          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-android";
           extraModules = [./rotated_display.nix  ];
         };
         # Raspberry pi 5
         radiantwavekiosk-rpi = mkRpiKioskSystem {
           radiantwave = radiantwave-legacy;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git#radiantwavekiosk-rpi";
+          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-rpi";
         };
         # Raspberry pi 5 dev
         radiantwavekiosk-rpi-dev = mkRpiKioskSystem {
           radiantwave = radiantwave;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/kioskconfig.git?ref=dev#radiantwavekiosk-rpi-dev";
+          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-rpi-dev";
         };
         # === USB Images ===
         # Kiosk ISO
