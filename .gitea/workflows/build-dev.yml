@@ -11,9 +11,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: https://github.com/actions/checkout@v4
-        with:
-          persist-credentials: false
+        run: git clone --depth 1 ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
 
       - name: Update radiantwave-dev
         run: |
