@@ -8,6 +8,8 @@ jobs:
     steps:
       - name: Checkout
         uses: https://github.com/actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Update radiantwave
         run: |
