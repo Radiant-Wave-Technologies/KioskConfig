@@ -8,8 +8,6 @@ jobs:
     steps:
       - name: Checkout
         uses: https://github.com/actions/checkout@v4
-        with:
-          token: ${{ secrets.GIT_TOKEN }}
 
       - name: Update radiantwave
         run: |
