@@ -226,12 +226,12 @@
         "rev": "312f5e2a90e03f32ce61d6db54f46b9adac60933",
         "revCount": 250,
         "type": "git",
-        "url": "https://794ef1dc4e9e5da0e8774dbfe0c9dea51b677f53@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://794ef1dc4e9e5da0e8774dbfe0c9dea51b677f53@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
       }
     },
     "radiantwave-legacy": {
@@ -246,12 +246,12 @@
         "rev": "312f5e2a90e03f32ce61d6db54f46b9adac60933",
         "revCount": 250,
         "type": "git",
-        "url": "https://794ef1dc4e9e5da0e8774dbfe0c9dea51b677f53@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://794ef1dc4e9e5da0e8774dbfe0c9dea51b677f53@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
+        "url": "https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git"
       }
     },
     "root": {

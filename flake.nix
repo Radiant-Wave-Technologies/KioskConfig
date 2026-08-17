@@ -5,8 +5,8 @@
     disko.inputs.nixpkgs.follows = "nixpkgs";
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     # radiantwave.url = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git?ref=main"; # This is the NEW RadiantWave
-    radiantwave.url = "git+https://794ef1dc4e9e5da0e8774dbfe0c9dea51b677f53@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git?ref=main";
-    radiantwave-legacy.url = "git+https://794ef1dc4e9e5da0e8774dbfe0c9dea51b677f53@gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git?ref=main";
+    radiantwave.url = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git?ref=main";
+    radiantwave-legacy.url = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave-legacy.git?ref=main";
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
   };
 
