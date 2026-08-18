@@ -1,3 +1,5 @@
+name: Build Dev ISO
+
 on:
   workflow_dispatch:
 
