@@ -43,8 +43,8 @@
           rsvg-convert \
             --keep-aspect-ratio \
             --background-color=#111318 \
-            --width=3840 \
-            --height=2160 \
+            --width=1920 \
+            --height=1080 \
             --output=$out/share/plymouth/themes/radiantwave/splash.png \
             $src
           sed 's,/usr/,'"$out"'/,g' ${./plymouth-theme/radiantwave.plymouth} \
