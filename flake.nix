@@ -268,7 +268,7 @@
           ];
         };
         # Kiosk iso development branch
-        dev-iso = nixpkgs.lib.nixosSystem {
+        commercial-dev-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
             inherit inputs;
@@ -290,8 +290,8 @@
             })
           ];
         };
-        # Kiosk iso development branch
-        dev-iso = nixpkgs.lib.nixosSystem {
+        # Kiosk-dev rotated display iso
+        android-dev-iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
             inherit inputs;
