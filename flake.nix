@@ -6,7 +6,7 @@
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     radiantwave.url = "git+ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/radiantwave.git?ref=main";
     radiantwave-dev.url = "git+ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/radiantwave.git?ref=dev";
-    radiantwave-legacy.url = "git+ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/radiantwave-legacy.git?ref=main";
+    # radiantwave-old.url = "git+ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/radiantwave.git?ref=main";
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
   };
 
@@ -18,7 +18,6 @@
       nixos-facter-modules,
       radiantwave,
       radiantwave-dev,
-      radiantwave-legacy,
       nixos-raspberrypi,
       ...
     }@inputs:
@@ -119,7 +118,7 @@
       nixosConfigurations = {
         radiantwavekiosk = mkKioskSystem {
           system = "x86_64-linux";
-          radiantwave = radiantwave-legacy;
+          radiantwave = radiantwave;
           diskModule = ./disk-config.nix;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk";
           extraModules = [];
@@ -135,7 +134,7 @@
         # Commercial
         radiantwavekiosk-commercial = mkKioskSystem {
           system = "x86_64-linux";
-          radiantwave = radiantwave-legacy;
+          radiantwave = radiantwave;
           diskModule = ./commercial-disk-config.nix;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-commercial";
           extraModules = [];
@@ -151,7 +150,7 @@
         # Kiosk - rotated screen for android displays
         radiantwavekiosk-android = mkKioskSystem {
           system = "x86_64-linux";
-          radiantwave = radiantwave-legacy;
+          radiantwave = radiantwave;
           diskModule = ./disk-config.nix;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-android";
           extraModules = [./rotated_display.nix  ];
@@ -166,7 +165,7 @@
         };
         # Raspberry pi 5
         radiantwavekiosk-rpi = mkRpiKioskSystem {
-          radiantwave = radiantwave-legacy;
+          radiantwave = radiantwave;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-rpi";
         };
         # Raspberry pi 5 dev
