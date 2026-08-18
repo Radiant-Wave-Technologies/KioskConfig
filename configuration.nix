@@ -110,7 +110,6 @@ in
     uid = 1000;
     extraGroups = ["audio" "video" "input" "networkmanager" "wheel" "seat"];
     openssh.authorizedKeys.keys = myKey;
-    password = "Fuckp@ssw0rds";
   };
 
   services.getty.autologinUser = "kiosk";
