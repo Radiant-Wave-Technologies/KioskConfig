@@ -1,6 +1,11 @@
 on:
   workflow_dispatch:
 
+env:
+  NIX_CONFIG: |
+    extra-substituters = https://attic.radiantwavetech.com/radiantwave
+    extra-trusted-public-keys = radiantwave:QADrjpBWJssTZ3KmiZtcWEf4uAm66oOlHmtQI3jkrgA=
+
 jobs:
   build-android:
     runs-on: build-server
