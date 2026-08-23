@@ -96,6 +96,14 @@ in
   # NixOS settings.
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.settings.accept-flake-config = true;
+  nix.settings.extra-substituters = [
+    "https://attic.radiantwavetech.com/radiantwave"
+    "https://attic.radiantwavetech.com/radiantwave-dev"
+  ];
+  nix.settings.extra-trusted-public-keys = [
+    "radiantwave:QADrjpBWJssTZ3KmiZtcWEf4uAm66oOlHmtQI3jkrgA="
+    "radiantwave-dev:B8FhLu3MQ9JfeEIHIKNrKxnP+3akzzkqMbTZR4hRfj0="
+  ];
   system.stateVersion = "24.05";
 
   ############################################################
