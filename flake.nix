@@ -6,7 +6,6 @@
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     radiantwave.url = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git?ref=main";
     radiantwave-dev.url = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/radiantwave.git?ref=dev";
-    # radiantwave-old.url = "git+ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/radiantwave.git?ref=main";
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
   };
 
@@ -43,8 +42,8 @@
           rsvg-convert \
             --keep-aspect-ratio \
             --background-color=#111318 \
-            --width=1920 \
-            --height=1080 \
+            --width=1280 \
+            --height=720 \
             --output=$out/share/plymouth/themes/radiantwave/splash.png \
             $src
           sed 's,/usr/,'"$out"'/,g' ${./plymouth-theme/radiantwave.plymouth} \
