@@ -1,3 +1,13 @@
+# Parameterized zero-touch installer for kiosk USB images.
+#
+# Usage in flake.nix:
+#   (import ./zero-touch-installer.nix { targetConfig = "radiantwavekiosk"; })
+#
+# `targetConfig` must name an entry in self.nixosConfigurations. The target
+# closure and its disko partitioning script are derived from that config, so
+# an image can never install a mismatched system or format the wrong disk
+# layout as long as flake.nix pairs each ISO with its disk-config.nix.
+{ targetConfig }:
 {
   pkgs,
   inputs,
@@ -5,17 +15,15 @@
   ...
 }:
 let
-  targetSystem =
-    self.nixosConfigurations.radiantwavekiosk-dev.config.system.build.toplevel;
+  cfg = self.nixosConfigurations.${targetConfig};
+  targetSystem = cfg.config.system.build.toplevel;
+  diskoScript = cfg.config.system.build.diskoScript;
 
-  diskoScript =
-    self.nixosConfigurations.radiantwavekiosk-dev.config.system.build.diskoScript;
+  # Keep in sync with myKey in configuration.nix.
+  adminKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4qWNZnYU5JaqR9c2qh6oFZktzVNBOx42PfDaGofCL6 cnclack@pm.me macbook";
 in
 {
-  ############################################################
-  # System configuration
-  ############################################################
-
   nix.settings = {
     experimental-features = [
       "nix-command"
@@ -38,32 +46,11 @@ in
     };
   };
 
-  nix.extraOptions = ''
-    netrc-file = /etc/nix/netrc
-  '';
-
   environment.variables.KIOSK_FLAKE = "${self}";
-
-  environment.etc."nix/netrc" = {
-    text = ''
-      password eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIwODgzODk2ODEsIm5iZiI6MTc3MjgxMzY4MSwic3ViIjoia2lvc2siLCJodHRwczovL2p3dC5hdHRpYy5ycy92MSI6eyJjYWNoZXMiOnsia2lvc2siOnsiciI6MX19fX0.N6Ktrmmu1LSy2PP8uNF25VHRP1dxPZJ4M0MR1kUpVi0
-    '';
-    mode = "0400";
-  };
 
   networking.networkmanager.enable = true;
 
-  ############################################################
-  # User configuration
-  ############################################################
-
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4qWNZnYU5JaqR9c2qh6oFZktzVNBOx42PfDaGofCL6 cnclack@pm.me macbook"
-  ];
-
-  ############################################################
-  # Service configuration
-  ############################################################
+  users.users.root.openssh.authorizedKeys.keys = [ adminKey ];
 
   services.openssh.enable = true;
 
@@ -115,7 +102,7 @@ in
 
       ${diskoScript}
 
-      echo "Installing RadiantWave"
+      echo "Installing RadiantWave (${targetConfig})"
       echo "Closure Path: ${targetSystem}"
 
       nixos-install \
@@ -127,7 +114,7 @@ in
       echo " Installation complete!"
       echo " Please shut down and remove the flash drive before restarting"
       echo "============================================"
-      sleep 10000000
+      sleep infinity
     '';
   };
 }

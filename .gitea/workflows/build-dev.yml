@@ -4,17 +4,15 @@ on:
   workflow_dispatch:
 
 jobs:
-  update-and-build:
+  build-dev-iso:
     runs-on: build-server
 
     steps:
       - name: Checkout
         run: git clone --depth 1 ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
 
-      - name: Update radiantwave-dev
-        run: |
-          . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          nix flake update radiantwave-dev
+      # flake.lock is updated manually (committing an updated lock is the
+      # release trigger); CI only builds what is checked in.
 
       - name: Prepare output directory
         run: mkdir -p /home/user/radiantwave
