@@ -27,7 +27,7 @@ jobs:
 
       - name: Move old Raspberry Pi images to archive
         run: |
-          ssh nclack@157.245.124.103 'mv /mnt/infrastructure_data/files/images/radiantwave-rpi* /mnt/infrastructure_data/files/images/archives/'
+          ssh nclack@157.245.124.103 'find /mnt/infrastructure_data/files/images -maxdepth 1 -name "radiantwave-rpi*" -exec mv {} /mnt/infrastructure_data/files/images/archives/ ;'
 
       - name: Copy Raspberry Pi image to fileserver
         run: |

@@ -9,7 +9,7 @@ jobs:
 
     steps:
       - name: Checkout
-        run: git clone --depth 1 ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
+        run: git clone --depth 1 --branch "${GITEA_REF_NAME}" ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
 
       # flake.lock is updated manually (committing an updated lock is the
       # release trigger); CI only builds what is checked in.
@@ -33,7 +33,7 @@ jobs:
 
       - name: Move old dev images to archive
         run: |
-          ssh nclack@157.245.124.103 'mv /mnt/infrastructure_data/files/images/radiantwave-kiosk-dev* /mnt/infrastructure_data/files/images/archives/'
+          ssh nclack@157.245.124.103 'find /mnt/infrastructure_data/files/images -maxdepth 1 -name "radiantwave-kiosk-dev*" -exec mv {} /mnt/infrastructure_data/files/images/archives/ ;'
 
       - name: Copy kiosk ISO to fileserver
         run: |
