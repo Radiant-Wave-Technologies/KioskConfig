@@ -20,7 +20,7 @@ patterns=("$@")
 
 for v in "$images_dir" "$archive_dir" "${patterns[@]}"; do
 	case $v in
-		*[\ space\'\"]*) die "unsafe argument (whitespace/quotes): $v" ;;
+		*[[:space:]\'\"]*) die "unsafe argument (whitespace/quotes): $v" ;;
 	esac
 done
 
