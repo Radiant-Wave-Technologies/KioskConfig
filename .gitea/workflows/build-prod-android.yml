@@ -33,10 +33,6 @@ jobs:
           cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
           echo "ANDROID_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
-      # - name: Move old android images to archive
-      #   run: |
-      #     ssh nclack@157.245.124.103 'mv /mnt/infrastructure_data/files/images/radiantwave-android-iso* /mnt/infrastructure_data/files/images/archives/'
-
       - name: Copy android kiosk ISO to fileserver
         run: |
           scp "/home/user/radiantwave/${ANDROID_ISO_FILENAME}" \

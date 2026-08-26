@@ -30,9 +30,6 @@ jobs:
           cp -L result/sd-image/*.img.zst "/home/user/radiantwave/${FILENAME}"
           echo "RPI_IMAGE_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
-      - name: Move old Raspberry Pi images to archive
-        run: tools/archive-images.sh nclack@157.245.124.103 /mnt/infrastructure_data/files/images /mnt/infrastructure_data/files/images/archives 'radiantwave-rpi*'
-
       - name: Copy Raspberry Pi image to fileserver
         run: |
           scp "/home/user/radiantwave/${RPI_IMAGE_FILENAME}" \
