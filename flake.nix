@@ -218,14 +218,6 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-android";
           extraModules = [
             ./rotated_display.nix
-            ./edid-override.nix
-            { services.kioskEdid = {
-                enable = false;
-                overrides = [
-                  { connector = "HDMI-A-2"; edidFile = ./android-kiosk-edid.bin; }
-                ];
-              };
-            }
           ];
         };
         radiantwavekiosk-android-dev = mkKioskSystem {
@@ -236,14 +228,6 @@
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-android-dev";
           extraModules = [
             ./rotated_display.nix
-            ./edid-override.nix
-            { services.kioskEdid = {
-                enable = false;
-                overrides = [
-                  { connector = "HDMI-A-2"; edidFile = ./android-kiosk-edid.bin; }
-                ];
-              };
-            }
           ];
         };
         # Raspberry Pi 5.
