@@ -241,7 +241,6 @@
             { services.kioskEdid = {
                 enable = true;
                 overrides = [
-                  { connector = "HDMI-A-1"; edidFile = ./android-4k30-edid.bin; }
                   { connector = "HDMI-A-2"; edidFile = ./android-4k30-edid.bin; }
                 ];
               };
