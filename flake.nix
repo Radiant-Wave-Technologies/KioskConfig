@@ -216,7 +216,18 @@
           hostName = "radiantwavekiosk-android";
           diskModule = ./disk-config.nix;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git#radiantwavekiosk-android";
-          extraModules = [./rotated_display.nix];
+          extraModules = [
+            ./rotated_display.nix
+            ./edid-override.nix
+            { services.kioskEdid = {
+                enable = true;
+                overrides = [
+                  { connector = "HDMI-A-1"; edidFile = ./android-4k30-edid.bin; }
+                  { connector = "HDMI-A-2"; edidFile = ./android-4k30-edid.bin; }
+                ];
+              };
+            }
+          ];
         };
         radiantwavekiosk-android-dev = mkKioskSystem {
           system = "x86_64-linux";
@@ -224,7 +235,18 @@
           hostName = "radiantwavekiosk-android-dev";
           diskModule = ./disk-config.nix;
           upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git?ref=dev#radiantwavekiosk-android-dev";
-          extraModules = [./rotated_display.nix];
+          extraModules = [
+            ./rotated_display.nix
+            ./edid-override.nix
+            { services.kioskEdid = {
+                enable = true;
+                overrides = [
+                  { connector = "HDMI-A-1"; edidFile = ./android-4k30-edid.bin; }
+                  { connector = "HDMI-A-2"; edidFile = ./android-4k30-edid.bin; }
+                ];
+              };
+            }
+          ];
         };
         # Raspberry Pi 5.
         radiantwavekiosk-rpi = mkRpiKioskSystem {
