@@ -220,7 +220,7 @@
             ./rotated_display.nix
             ./edid-override.nix
             { services.kioskEdid = {
-                enable = true;
+                enable = false;
                 overrides = [
                   { connector = "HDMI-A-2"; edidFile = ./android-kiosk-edid.bin; }
                 ];
@@ -238,7 +238,7 @@
             ./rotated_display.nix
             ./edid-override.nix
             { services.kioskEdid = {
-                enable = true;
+                enable = false;
                 overrides = [
                   { connector = "HDMI-A-2"; edidFile = ./android-kiosk-edid.bin; }
                 ];
