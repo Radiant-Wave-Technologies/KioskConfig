@@ -22,7 +22,7 @@ jobs:
         run: |
           export NIXPKGS_ALLOW_UNFREE=1
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          nix build -L --impure .#nixosConfigurations.dev-iso.config.system.build.isoImage
+          nix build -L --impure .#nixosConfigurations.kiosk-iso.config.system.build.isoImage
       - name: Rename dev kiosk ISO
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
@@ -49,7 +49,7 @@ jobs:
         run: |
           export NIXPKGS_ALLOW_UNFREE=1
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          nix build -L --impure .#nixosConfigurations.android-dev-iso.config.system.build.isoImage
+          nix build -L --impure .#nixosConfigurations.android-iso.config.system.build.isoImage
       - name: Rename dev android ISO
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
@@ -76,7 +76,7 @@ jobs:
         run: |
           export NIXPKGS_ALLOW_UNFREE=1
           . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          nix build -L --impure .#nixosConfigurations.commercial-dev-iso.config.system.build.isoImage
+          nix build -L --impure .#nixosConfigurations.commercial-iso.config.system.build.isoImage
       - name: Rename dev commercial ISO
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
