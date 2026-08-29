@@ -68,9 +68,9 @@
       #
       # To flip branches, change ONLY these three values (then push/merge).
       channel = {
-        appInput = radiantwave;                                        # main
-        atticRepo = "radiantwave";                                     # main
-        gitRef = "";                                                   # main
+        appInput = radiantwave-dev;                                    # dev
+        atticRepo = "radiantwave-dev";                                 # dev
+        gitRef = "?ref=dev";                                           # dev
       };
 
       # Live app-update side channel. The manifest is served by the
