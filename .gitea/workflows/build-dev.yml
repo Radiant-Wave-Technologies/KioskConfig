@@ -32,7 +32,7 @@ jobs:
       - name: Copy dev kiosk ISO to fileserver
         run: |
           scp "/var/lib/gitea-runner/radiantwave/${FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+            157.245.124.103:/mnt/infrastructure_data/files/images/
       - name: Cleanup
         run: rm -f "/var/lib/gitea-runner/radiantwave/${FILENAME}"
 
@@ -59,7 +59,7 @@ jobs:
       - name: Copy dev android ISO to fileserver
         run: |
           scp "/var/lib/gitea-runner/radiantwave/${FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+            157.245.124.103:/mnt/infrastructure_data/files/images/
       - name: Cleanup
         run: rm -f "/var/lib/gitea-runner/radiantwave/${FILENAME}"
 
@@ -86,6 +86,6 @@ jobs:
       - name: Copy dev commercial ISO to fileserver
         run: |
           scp "/var/lib/gitea-runner/radiantwave/${FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+            157.245.124.103:/mnt/infrastructure_data/files/images/
       - name: Cleanup
         run: rm -f "/var/lib/gitea-runner/radiantwave/${FILENAME}"

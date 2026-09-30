@@ -36,7 +36,7 @@ jobs:
       - name: Copy kiosk ISO to fileserver
         run: |
           scp "/var/lib/gitea-runner/radiantwave/${KIOSK_ISO_FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+            157.245.124.103:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup kiosk ISO
         run: rm -f "/var/lib/gitea-runner/radiantwave/${KIOSK_ISO_FILENAME}"

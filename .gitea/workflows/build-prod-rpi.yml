@@ -33,7 +33,7 @@ jobs:
       - name: Copy Raspberry Pi image to fileserver
         run: |
           scp "/var/lib/gitea-runner/radiantwave/${RPI_IMAGE_FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+            157.245.124.103:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup Raspberry Pi image
         run: rm -f "/var/lib/gitea-runner/radiantwave/${RPI_IMAGE_FILENAME}"
