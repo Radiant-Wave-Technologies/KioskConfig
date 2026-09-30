@@ -15,7 +15,7 @@ jobs:
         run: git clone --depth 1 ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
 
       - name: Prepare output directory
-        run: mkdir -p /home/user/radiantwave
+        run: mkdir -p /var/lib/gitea-runner/radiantwave
 
       - name: Build Raspberry Pi image
         run: |
@@ -27,13 +27,13 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-rpi-${ISO_DATE}.img.zst"
-          cp -L result/sd-image/*.img.zst "/home/user/radiantwave/${FILENAME}"
+          cp -L result/sd-image/*.img.zst "/var/lib/gitea-runner/radiantwave/${FILENAME}"
           echo "RPI_IMAGE_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
       - name: Copy Raspberry Pi image to fileserver
         run: |
-          scp "/home/user/radiantwave/${RPI_IMAGE_FILENAME}" \
+          scp "/var/lib/gitea-runner/radiantwave/${RPI_IMAGE_FILENAME}" \
             radiantwave-infra:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup Raspberry Pi image
-        run: rm -f "/home/user/radiantwave/${RPI_IMAGE_FILENAME}"
+        run: rm -f "/var/lib/gitea-runner/radiantwave/${RPI_IMAGE_FILENAME}"
