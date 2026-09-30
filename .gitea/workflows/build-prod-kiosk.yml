@@ -11,7 +11,7 @@ env:
 
 jobs:
   build-kiosk:
-    runs-on: build-server
+    runs-on: orion-lxc
 
     steps:
       - name: Checkout

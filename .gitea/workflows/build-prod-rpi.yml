@@ -8,7 +8,7 @@ env:
 
 jobs:
   build-rpi:
-    runs-on: build-server
+    runs-on: orion-lxc
 
     steps:
       - name: Checkout

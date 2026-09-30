@@ -10,7 +10,7 @@ env:
     extra-trusted-public-keys = radiantwave-dev:B8FhLu3MQ9JfeEIHIKNrKxnP+3akzzkqMbTZR4hRfj0=
 jobs:
   build-dev-kiosk:
-    runs-on: build-server
+    runs-on: orion-lxc
     steps:
       - name: Clone Repository
         run: git clone --depth 1 --no-single-branch ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
@@ -37,7 +37,7 @@ jobs:
         run: rm -f "/home/user/radiantwave/${FILENAME}"
 
   build-dev-android:
-    runs-on: build-server
+    runs-on: orion-lxc
     steps:
       - name: Clone Repository
         run: git clone --depth 1 --no-single-branch ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
@@ -64,7 +64,7 @@ jobs:
         run: rm -f "/home/user/radiantwave/${FILENAME}"
 
   build-dev-commercial:
-    runs-on: build-server
+    runs-on: orion-lxc
     steps:
       - name: Clone Repository
         run: git clone --depth 1 --no-single-branch ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
