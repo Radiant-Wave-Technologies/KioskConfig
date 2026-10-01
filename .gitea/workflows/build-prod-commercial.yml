@@ -11,7 +11,7 @@ env:
 
 jobs:
   build-commercial:
-    runs-on: build-server
+    runs-on: orion-lxc
 
     steps:
       - name: Checkout
@@ -29,7 +29,7 @@ jobs:
           fi
 
       - name: Prepare output directory
-        run: mkdir -p /home/user/radiantwave
+        run: mkdir -p /var/lib/gitea-runner/radiantwave
 
       - name: Build commercial kiosk ISO
         run: |
@@ -41,13 +41,13 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-commercial-iso-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/var/lib/gitea-runner/radiantwave/${FILENAME}"
           echo "COMMERCIAL_ISO_FILENAME=${FILENAME}" >> "$GITHUB_ENV"
 
       - name: Copy commercial kiosk ISO to fileserver
         run: |
-          scp "/home/user/radiantwave/${COMMERCIAL_ISO_FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+          scp "/var/lib/gitea-runner/radiantwave/${COMMERCIAL_ISO_FILENAME}" \
+            157.245.124.103:/mnt/infrastructure_data/files/images/
 
       - name: Cleanup commercial kiosk ISO
-        run: rm -f "/home/user/radiantwave/${COMMERCIAL_ISO_FILENAME}"
+        run: rm -f "/var/lib/gitea-runner/radiantwave/${COMMERCIAL_ISO_FILENAME}"

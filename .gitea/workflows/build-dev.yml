@@ -10,14 +10,14 @@ env:
     extra-trusted-public-keys = radiantwave-dev:B8FhLu3MQ9JfeEIHIKNrKxnP+3akzzkqMbTZR4hRfj0=
 jobs:
   build-dev-kiosk:
-    runs-on: build-server
+    runs-on: orion-lxc
     steps:
       - name: Clone Repository
         run: git clone --depth 1 --no-single-branch ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
       - name: Checkout dev branch
         run: git checkout dev
       - name: Prepare output directory
-        run: mkdir -p /home/user/radiantwave
+        run: mkdir -p /var/lib/gitea-runner/radiantwave
       - name: Build dev kiosk ISO
         run: |
           export NIXPKGS_ALLOW_UNFREE=1
@@ -27,24 +27,24 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-kiosk-dev-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/var/lib/gitea-runner/radiantwave/${FILENAME}"
           echo "FILENAME=${FILENAME}" >> "$GITHUB_ENV"
       - name: Copy dev kiosk ISO to fileserver
         run: |
-          scp "/home/user/radiantwave/${FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+          scp "/var/lib/gitea-runner/radiantwave/${FILENAME}" \
+            157.245.124.103:/mnt/infrastructure_data/files/images/
       - name: Cleanup
-        run: rm -f "/home/user/radiantwave/${FILENAME}"
+        run: rm -f "/var/lib/gitea-runner/radiantwave/${FILENAME}"
 
   build-dev-android:
-    runs-on: build-server
+    runs-on: orion-lxc
     steps:
       - name: Clone Repository
         run: git clone --depth 1 --no-single-branch ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
       - name: Checkout dev branch
         run: git checkout dev
       - name: Prepare output directory
-        run: mkdir -p /home/user/radiantwave
+        run: mkdir -p /var/lib/gitea-runner/radiantwave
       - name: Build dev android ISO
         run: |
           export NIXPKGS_ALLOW_UNFREE=1
@@ -54,24 +54,24 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-android-dev-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/var/lib/gitea-runner/radiantwave/${FILENAME}"
           echo "FILENAME=${FILENAME}" >> "$GITHUB_ENV"
       - name: Copy dev android ISO to fileserver
         run: |
-          scp "/home/user/radiantwave/${FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+          scp "/var/lib/gitea-runner/radiantwave/${FILENAME}" \
+            157.245.124.103:/mnt/infrastructure_data/files/images/
       - name: Cleanup
-        run: rm -f "/home/user/radiantwave/${FILENAME}"
+        run: rm -f "/var/lib/gitea-runner/radiantwave/${FILENAME}"
 
   build-dev-commercial:
-    runs-on: build-server
+    runs-on: orion-lxc
     steps:
       - name: Clone Repository
         run: git clone --depth 1 --no-single-branch ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
       - name: Checkout dev branch
         run: git checkout dev
       - name: Prepare output directory
-        run: mkdir -p /home/user/radiantwave
+        run: mkdir -p /var/lib/gitea-runner/radiantwave
       - name: Build dev commercial ISO
         run: |
           export NIXPKGS_ALLOW_UNFREE=1
@@ -81,11 +81,11 @@ jobs:
         run: |
           ISO_DATE=$(date +%Y-%m-%d_%H-%M-%S)
           FILENAME="radiantwave-commercial-dev-${ISO_DATE}.iso"
-          cp -L result/iso/*.iso "/home/user/radiantwave/${FILENAME}"
+          cp -L result/iso/*.iso "/var/lib/gitea-runner/radiantwave/${FILENAME}"
           echo "FILENAME=${FILENAME}" >> "$GITHUB_ENV"
       - name: Copy dev commercial ISO to fileserver
         run: |
-          scp "/home/user/radiantwave/${FILENAME}" \
-            radiantwave-infra:/mnt/infrastructure_data/files/images/
+          scp "/var/lib/gitea-runner/radiantwave/${FILENAME}" \
+            157.245.124.103:/mnt/infrastructure_data/files/images/
       - name: Cleanup
-        run: rm -f "/home/user/radiantwave/${FILENAME}"
+        run: rm -f "/var/lib/gitea-runner/radiantwave/${FILENAME}"
