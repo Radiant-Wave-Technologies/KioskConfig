@@ -39,8 +39,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: kiosk
-            system: kiosk-iso
+          # NOTE: Gitea schedules matrix jobs in reverse definition order on
+          # the single orion-lxc runner, so the list is reversed on purpose:
+          # rpi -> android -> commercial -> kiosk means kiosk builds FIRST.
+          - label: rpi
+            system: radiantwavekiosk-rpi
+            target: sdImage
+            outdir: sd-image
+            ext: img.zst
+            arch: aarch64-linux
+            manifest: aarch64-manifest.json
+          - label: android
+            system: android-iso
             target: isoImage
             outdir: iso
             ext: iso
@@ -53,20 +63,13 @@ jobs:
             ext: iso
             arch: x86_64-linux
             manifest: manifest.json
-          - label: android
-            system: android-iso
+          - label: kiosk
+            system: kiosk-iso
             target: isoImage
             outdir: iso
             ext: iso
             arch: x86_64-linux
             manifest: manifest.json
-          - label: rpi
-            system: radiantwavekiosk-rpi
-            target: sdImage
-            outdir: sd-image
-            ext: img.zst
-            arch: aarch64-linux
-            manifest: aarch64-manifest.json
 
     steps:
       - name: Clone repository
