@@ -4,3 +4,5 @@ build/out/
 .direnv
 wifi-psk.txt
 *.qcow2
+VERIFY-DEV.md
+VERIFY-PROD.md
