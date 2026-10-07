@@ -17,19 +17,18 @@ in
       description = "Attic cache URL to fetch the app closure from (fetch-only, never builds).";
     };
 
-    baselinePackage = lib.mkOption {
-      type = lib.types.package;
-      description = "Copy of RadiantWave baked into the system closure, used to seed the runtime pointer before the first update.";
+    baselinePath = lib.mkOption {
+      type = lib.types.str;
+      description = "Store path of the RadiantWave closure baked into the system closure (from the channel manifest), used to seed the runtime pointer before the first update.";
     };
   };
 
   config = lib.mkIf cfg.enable {
     # Runtime pointer the login shell launches RadiantWave from. Seeded on
-    # first boot to the baseline copy already baked into the system closure
-    # (so the ISO carries it with no duplication); the updater service later
-    # re-points it atomically to newer closures fetched from Attic.
+    # first boot to the exact closure the channel manifest announced (the same
+    # path the updater would fetch), so no spurious first update is triggered.
     systemd.tmpfiles.rules = [
-      "L /var/lib/radiantwave/current - - - - ${cfg.baselinePackage.outPath}"
+      "L /var/lib/radiantwave/current - - - - ${cfg.baselinePath}"
     ];
 
     systemd.services.radiantwave-updater = {
