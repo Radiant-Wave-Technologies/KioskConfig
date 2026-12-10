@@ -1,5 +1,5 @@
 # One build workflow per hardware family, identical on every branch — do not
-# add per-branch copies. build-rpi.yaml is the same file with a different matrix.
+# add per-branch copies. build-rpi.yml is the same file with a different matrix.
 #
 # The branch/ref selects the channel, nothing else does: the flake's `channel`
 # block picks the channel manifest whose closure is baked as the app, the Attic
@@ -9,14 +9,31 @@
 # Trigger model:
 #   * push to `dev`   -> build every development image
 #   * new git tag     -> build every production image (tags live on main)
-#   * manual dispatch -> build the channel of the selected branch
+#   * manual dispatch -> build the `branch` choice: main (production) or dev
+#
+# Manual runs are split into four explicit actions across the two workflows:
+#   x86: build.yml        + branch=main -> production ISOs (main channel)
+#        build.yml        + branch=dev  -> development ISOs (dev channel)
+#   RPi: build-rpi.yml    + branch=main -> production SD image
+#        build-rpi.yml    + branch=dev  -> development SD image
+# A new tag built by either workflow always builds that tag's commit (main).
 #
 # This file builds the x86_64 ISO variants:
 #   ISO variants  -> .config.system.build.isoImage (storeContents pulls in the closure)
+# Dispatch build-rpi.yml as well to refresh the Raspberry Pi image.
 name: Build Kiosk Images (x86)
 
 on:
   workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to build (main = production, dev = development)"
+        required: true
+        default: main
+        type: choice
+        options:
+          - main
+          - dev
   push:
     branches:
       - dev
@@ -67,12 +84,30 @@ jobs:
             manifest: manifest.json
 
     steps:
+      # Manual runs use the `branch` choice (main or dev). Push runs ignore the
+      # input entirely and use the ref that triggered the event: `dev` for a
+      # dev push, or the tag name for a tag push.
+      - name: Resolve build ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REQUESTED_REF: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          ref=""
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            ref="${REQUESTED_REF:-main}"
+          fi
+          if [ -z "$ref" ]; then
+            ref="${GITHUB_REF#refs/heads/}"
+            ref="${ref#refs/tags/}"
+          fi
+          echo "BUILD_REF=$ref" >> "$GITHUB_ENV"
+          echo "Building ref '$ref' (event: $EVENT_NAME, triggered ref: $GITHUB_REF)"
+
       - name: Clone repository
         run: |
           rm -rf ./* ./.[!.]* 2>/dev/null || true
-          ref="${GITHUB_REF#refs/heads/}"
-          ref="${ref#refs/tags/}"
-          git clone --depth 1 --branch "$ref" \
+          git clone --depth 1 --branch "$BUILD_REF" \
             ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
           git log --oneline -1
 

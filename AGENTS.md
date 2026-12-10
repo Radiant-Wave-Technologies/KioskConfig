@@ -92,6 +92,8 @@ Regenerate when major hardware changes, not on a schedule — reports are snapsh
 
 `.gitea/workflows/build.yml` and `build-rpi.yml` — triggered on pushes to `dev`, on new tags (production), and by `workflow_dispatch`, all on the `orion-lxc` runner. They build and publish exactly the closure the channel manifest announces, so a release is published by RadiantWave CI alone; there is no `flake.lock` bump to make here. Both workflows set `tarball-ttl = 0` and fail fast if the announced closure is not in the channel's Attic cache.
 
+Manual runs take an explicit `branch` choice — `main` (production) or `dev` (development) — and ignore the ref selected in the UI. The four manual actions are: `build.yml` + `branch=main` (production ISOs), `build.yml` + `branch=dev` (development ISOs), `build-rpi.yml` + `branch=main` (production SD image), and `build-rpi.yml` + `branch=dev` (development SD image). A new tag pushed on `main` triggers both workflows automatically and builds that tag, producing `-prod-` images without any manual step.
+
 ## Important gotchas
 
 - **Disk device differs by variant**: `disk-config.nix` uses `/dev/nvme0n1`, `commercial-disk-config.nix` uses `/dev/sda`. `mkIso` pairs each ISO with the correct layout automatically — keep new ISOs paired correctly.
