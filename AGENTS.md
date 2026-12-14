@@ -92,7 +92,7 @@ Regenerate when major hardware changes, not on a schedule — reports are snapsh
 
 `.gitea/workflows/build.yml` and `build-rpi.yml` — triggered on pushes to `dev`, on new tags (production), and by `workflow_dispatch`, all on the `orion-lxc` runner. They build and publish exactly the closure the channel manifest announces, so a release is published by RadiantWave CI alone; there is no `flake.lock` bump to make here. Both workflows set `tarball-ttl = 0` and fail fast if the announced closure is not in the channel's Attic cache.
 
-The workflows stay under `.gitea/workflows/` because that is the only path the `orion-lxc` runner reads; GitHub ignores the directory, so a push to `origin` runs no CI. The build itself always clones the triggering ref from GitHub (`git@github.com:Radiant-Wave-Technologies/KioskConfig.git`), which means:
+`.github/workflows/` carries GitHub Actions twins of the same two files: GitHub ignores `.gitea/` and the Gitea runner only reads `.gitea/`, so each host runs its own copy. The GitHub copies clone over anonymous HTTPS (public repo, no deploy key) and stage artifacts in `$RUNNER_TEMP`; keep them in sync with `.gitea/`. The Gitea copies stay under `.gitea/workflows/` because that is the only path the `orion-lxc` runner reads, and they clone the triggering ref from GitHub (`git@github.com:Radiant-Wave-Technologies/KioskConfig.git`), which means:
 
 - The runner needs a read-only GitHub deploy key and `github.com` in its `known_hosts`.
 - **Every ref CI builds must also exist on GitHub.** A tag pushed only to `archive` fires the workflow, but the clone of that tag then fails. Push tags to both remotes.
