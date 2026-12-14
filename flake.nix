@@ -253,7 +253,7 @@
           system = "x86_64-linux";
           hostName = "radiantwavekiosk";
           diskModule = ./disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git${channel.gitRef}#radiantwavekiosk";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk";
           extraModules = [
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
@@ -262,7 +262,7 @@
           system = "x86_64-linux";
           hostName = "radiantwavekiosk-commercial";
           diskModule = ./commercial-disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git${channel.gitRef}#radiantwavekiosk-commercial";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk-commercial";
           extraModules = [
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
@@ -272,7 +272,7 @@
           system = "x86_64-linux";
           hostName = "radiantwavekiosk-android";
           diskModule = ./disk-config.nix;
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git${channel.gitRef}#radiantwavekiosk-android";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk-android";
           extraModules = [
             ./rotated_display.nix
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
@@ -281,7 +281,7 @@
         # Raspberry Pi 5.
         radiantwavekiosk-rpi = mkRpiKioskSystem {
           hostName = "radiantwavekiosk-rpi";
-          upgradeFlakeRef = "git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git${channel.gitRef}#radiantwavekiosk-rpi";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk-rpi";
           extraModules = [
             (radiantwaveUpdaterModule {
               repo = channel.atticRepo;

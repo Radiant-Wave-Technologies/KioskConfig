@@ -319,7 +319,7 @@ environment.loginShellInit = ''
 # Replace existing system.autoUpgrade
 system.autoUpgrade = {
   enable = true;
-  flake = upgradeFlakeRef;  # e.g., "git+https://gitea...KioskConfig.git#radiantwavekiosk"
+  flake = upgradeFlakeRef;  # e.g., "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git#radiantwavekiosk"
   
   # Run on boot and nightly at 8PM UTC (kiosks are in UTC)
   dates = "20:00";  # 8PM UTC daily
@@ -441,7 +441,7 @@ jobs:
 
 **Note**: Attic doesn't support arbitrary file uploads. Options for manifest:
 1. Host on a simple fileserver (nginx, S3, etc.)
-2. Commit to a git repo and serve via GitHub/Gitea Pages
+2. Commit to a git repo and serve via GitHub Pages
 3. Use Attic's labels feature (if available)
 
 ---

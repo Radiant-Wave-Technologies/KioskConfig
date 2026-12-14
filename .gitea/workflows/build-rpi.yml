@@ -92,7 +92,7 @@ jobs:
         run: |
           rm -rf ./* ./.[!.]* 2>/dev/null || true
           git clone --depth 1 --branch "$BUILD_REF" \
-            ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
+            git@github.com:Radiant-Wave-Technologies/KioskConfig.git .
           git log --oneline -1
 
       - name: Determine channel

@@ -4,7 +4,7 @@
 
 NixOS flake that defines kiosk systems running the RadiantWave app. Not application code — this is the OS image and deployment configuration. The app itself is not pinned or built here: each channel's **published manifest** (served from `files.radiantwavetech.com`, pushed by RadiantWave CI to Attic) is the single source of truth for the baked closure.
 
-Hosted on Gitea: `https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig`
+Hosted on GitHub: `https://github.com/Radiant-Wave-Technologies/KioskConfig` (remote `origin`). The old Gitea instance is kept as the `archive` remote purely so pre-migration kiosks can finish switching themselves over — see [Migration off Gitea](#migration-off-gitea).
 
 ## Prod/dev split
 
@@ -17,7 +17,7 @@ Everything downstream (the configs, ISOs, updater module, autoUpgrade refs) read
 
 **No app version is pinned anywhere.** At eval time `flake.nix` fetches the channel's published manifest (`https://files.radiantwavetech.com/<atticRepo>/<manifestFile>`) with `builtins.fetchurl` and bakes its `storePath` verbatim as the app closure. Nix substitutes that exact closure from the channel's Attic cache, so images always match what RadiantWave published and never compile the app from source. Because that fetch is impure (no hash), **every eval that reaches the app needs `--impure`**: CI, local `build-rpi.sh`, and the kiosk's `system.autoUpgrade` (which passes `--impure`). `tarball-ttl = 0` is set in CI and on the kiosks so a rebuild never reuses a stale manifest.
 
-Both gitea repos are public: all git access is plain HTTPS (`git+https://...`), no SSH keys or access tokens on the kiosks. Don't reintroduce `git+ssh` URLs in flake/upgrade refs.
+Both repos are public: all git access from the kiosks and in flake/upgrade refs is plain HTTPS (`git+https://...`), no SSH keys or access tokens. Don't reintroduce `git+ssh` URLs in flake/upgrade refs. The exception is CI, which clones this repo over GitHub SSH and therefore needs a deploy key on the runner.
 
 ## Key commands
 
@@ -88,11 +88,43 @@ To generate a report for a hardware model:
 
 Regenerate when major hardware changes, not on a schedule — reports are snapshots. RPi configs don't use the facter module, so no report is needed there.
 
-## CI (Gitea)
+## CI
 
 `.gitea/workflows/build.yml` and `build-rpi.yml` — triggered on pushes to `dev`, on new tags (production), and by `workflow_dispatch`, all on the `orion-lxc` runner. They build and publish exactly the closure the channel manifest announces, so a release is published by RadiantWave CI alone; there is no `flake.lock` bump to make here. Both workflows set `tarball-ttl = 0` and fail fast if the announced closure is not in the channel's Attic cache.
 
+The workflows stay under `.gitea/workflows/` because that is the only path the `orion-lxc` runner reads; GitHub ignores the directory, so a push to `origin` runs no CI. The build itself always clones the triggering ref from GitHub (`git@github.com:Radiant-Wave-Technologies/KioskConfig.git`), which means:
+
+- The runner needs a read-only GitHub deploy key and `github.com` in its `known_hosts`.
+- **Every ref CI builds must also exist on GitHub.** A tag pushed only to `archive` fires the workflow, but the clone of that tag then fails. Push tags to both remotes.
+- The runner's scratch directory is local to that host (`/var/lib/gitea-runner/radiantwave`), not a repo reference.
+
 Manual runs take an explicit `branch` choice — `main` (production) or `dev` (development) — and ignore the ref selected in the UI. The four manual actions are: `build.yml` + `branch=main` (production ISOs), `build.yml` + `branch=dev` (development ISOs), `build-rpi.yml` + `branch=main` (production SD image), and `build-rpi.yml` + `branch=dev` (development SD image). A new tag pushed on `main` triggers both workflows automatically and builds that tag, producing `-prod-` images without any manual step.
+
+## Migration off Gitea
+
+Every flake and upgrade reference points at GitHub over plain HTTPS:
+
+- prod (`main`): `git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git`
+- dev (`dev`): `git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git?ref=dev`
+
+Nothing in the tree may send a kiosk or a person back to the old host. The Gitea repo survives only as the exit ramp for systems baked before the migration:
+
+1. Those systems poll `git+https://gitea.radiantwavetech.com/RadiantWaveTech/KioskConfig.git` every 10 minutes (`system.autoUpgrade`, `--refresh --impure`).
+2. Pushing the migration commit there makes their next run evaluate this flake and `switch` to it.
+3. That switch rewrites `nixos-upgrade.service` with the GitHub `flake` ref, so the run after that fetches from GitHub. No kiosk has to be touched by hand.
+
+It only completes while all of these hold:
+
+- The Gitea repo stays public (old kiosks carry no tokens or keys) and keeps `main` as its default branch, plus `dev` for dev-channel systems.
+- The migration commit reaches **both** remotes on **both** branches. Miss one and those kiosks keep re-fetching their own old config and never move.
+- The GitHub repo stays public: after the switch, anonymous HTTPS cloning of GitHub is the kiosk's only upgrade path.
+
+```bash
+git push origin main && git push archive main
+git push origin dev  && git push archive dev
+```
+
+`tools/find_systems.zsh <subnet>` shows the fleet's `rev`; on a sample kiosk `systemctl cat nixos-upgrade.service | grep -i github` confirms the unit now points at GitHub. Once every system has switched, the Gitea repo can be archived.
 
 ## Important gotchas
 
@@ -103,7 +135,7 @@ Manual runs take an explicit `branch` choice — `main` (production) or `dev` (d
 - **Auto-update**: `system.autoUpgrade` runs every 10 min (`*:00/10`) with `--refresh --impure`, operation `switch`, no auto-reboot. A `radiantwave-backup` rsync runs before each attempt. The health-check/rollback service is written but commented out in `configuration.nix`.
 - **Live app updater**: each config's `radiantwaveUpdaterModule` points at a per-arch manifest — x86 uses `<repo>/manifest.json`, RPi uses `<repo>/aarch64-manifest.json` (via the `manifestFile` arg). A 2-min timer polls it and fetches the announced closure from the channel's Attic repo. RPi live updates require RadiantWave CI to publish both an aarch64 closure and `aarch64-manifest.json`; until then the RPi stays on the baked baseline.
 - **App closure comes from Attic**: both channels (`radiantwave`, `radiantwave-dev`) are configured as trusted substituters in `configuration.nix`, so the baked app and its updates are substituted, never compiled, on the kiosks. nixpkgs deps still come from cache.nixos.org.
-- **Secrets**: none in-tree anymore (gitea repos are public). If either repo goes private, re-add auth via `nix.settings.access-tokens` in `configuration.nix`.
+- **Secrets**: none in-tree anymore (both repos are public). If either repo goes private, re-add auth via `nix.settings.access-tokens` in `configuration.nix`.
 - **App inputs**: there are none. Do not re-add a pinned `radiantwave` flake input or an `appVersion`; that is exactly what drifted from the published releases. The manifest is the source of truth.
 - **SSH keys on machines are inbound-only** (`authorizedKeys` for admin access); outbound git is HTTPS. The root key in `zero-touch-installer.nix` must stay in sync with `myKey` in `configuration.nix`.
 
