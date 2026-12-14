@@ -98,6 +98,8 @@ The workflows stay under `.gitea/workflows/` because that is the only path the `
 - **Every ref CI builds must also exist on GitHub.** A tag pushed only to `archive` fires the workflow, but the clone of that tag then fails. Push tags to both remotes.
 - The runner's scratch directory is local to that host (`/var/lib/gitea-runner/radiantwave`), not a repo reference.
 
+Manual runs take an explicit `branch` choice — `main` (production) or `dev` (development) — and ignore the ref selected in the UI. The four manual actions are: `build.yml` + `branch=main` (production ISOs), `build.yml` + `branch=dev` (development ISOs), `build-rpi.yml` + `branch=main` (production SD image), and `build-rpi.yml` + `branch=dev` (development SD image). A new tag pushed on `main` triggers both workflows automatically and builds that tag, producing `-prod-` images without any manual step.
+
 ## Migration off Gitea
 
 Every flake and upgrade reference points at GitHub over plain HTTPS:

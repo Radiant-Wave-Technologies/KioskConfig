@@ -13,4 +13,4 @@ fb2f861,2026-08-17 12:48,Prod pointed to radiantwave-legacy.git,312f5e2a90e0,202
 027d1a6,2026-08-17 12:50,Token rotated (fb62d6c → 794ef1d),312f5e2a90e0,2026-08-08,08082026_0120
 14463ad,2026-08-17 12:52,Token removed (repo made public),312f5e2a90e0,2026-08-08,08082026_0120
 e09758a,2026-08-17 12:54,HTTPS → SSH (:2222),312f5e2a90e0,2026-08-08,08082026_0120
-edd11ac,2026-12-14 08:22,Gitea → https://github.com/Radiant-Wave-Technologies/KioskConfig.git,312f5e2a90e0,2026-08-08,08082026_0120
+dddcec7,2026-12-14 08:22,Gitea → https://github.com/Radiant-Wave-Technologies/KioskConfig.git,312f5e2a90e0,2026-08-08,08082026_0120
