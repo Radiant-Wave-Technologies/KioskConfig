@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # NOTE: Gitea schedules matrix jobs in reverse definition order on
+          # NOTE: the runner schedules matrix jobs in reverse definition order on
           # the single orion-lxc runner, so the list is reversed on purpose:
           # android -> commercial -> kiosk means kiosk builds FIRST.
           - label: android
@@ -73,7 +73,7 @@ jobs:
           ref="${GITHUB_REF#refs/heads/}"
           ref="${ref#refs/tags/}"
           git clone --depth 1 --branch "$ref" \
-            ssh://git@gitea.radiantwavetech.com:2222/RadiantWaveTech/KioskConfig.git .
+            git@github.com:Radiant-Wave-Technologies/KioskConfig.git .
           git log --oneline -1
 
       - name: Determine channel
