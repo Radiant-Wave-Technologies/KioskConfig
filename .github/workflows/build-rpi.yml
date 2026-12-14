@@ -1,7 +1,3 @@
-# GitHub Actions twin of .gitea/workflows/build-rpi.yml — keep the two in sync.
-# GitHub ignores .gitea/, and the Gitea runner only reads .gitea/, so each host
-# runs its own copy of the same pipeline.
-#
 # One build workflow per hardware family, identical on every branch — do not
 # add per-branch copies. build.yml is the same file with a different matrix.
 #
@@ -26,7 +22,7 @@
 # refresh the three x86 ISOs:
 #   Raspberry Pi  -> .config.system.build.sdImage
 # `orion-lxc` emulates aarch64-linux, so this runs on the same runner.
-name: Build Kiosk Image (Raspberry Pi)
+name: Build Home Image (Raspberry Pi)
 
 on:
   workflow_dispatch:
@@ -64,7 +60,7 @@ jobs:
       matrix:
         include:
           - label: rpi
-            system: radiantwavekiosk-rpi
+            system: radiantwavehome-rpi
             target: sdImage
             outdir: sd-image
             ext: img.zst

@@ -1,7 +1,3 @@
-# GitHub Actions twin of .gitea/workflows/build.yml — keep the two in sync.
-# GitHub ignores .gitea/, and the Gitea runner only reads .gitea/, so each host
-# runs its own copy of the same pipeline.
-#
 # One build workflow per hardware family, identical on every branch — do not
 # add per-branch copies. build-rpi.yml is the same file with a different matrix.
 #
@@ -25,7 +21,7 @@
 # This file builds the x86_64 ISO variants:
 #   ISO variants  -> .config.system.build.isoImage (storeContents pulls in the closure)
 # Dispatch build-rpi.yml as well to refresh the Raspberry Pi image.
-name: Build Kiosk Images (x86)
+name: Build Home Images (x86)
 
 on:
   workflow_dispatch:
@@ -60,14 +56,14 @@ jobs:
     runs-on: orion-lxc
     strategy:
       fail-fast: false
-      # GitHub queues matrix jobs in definition order, so the kiosk image goes
-      # first here (the Gitea copy carries the list reversed for that runner).
-      # max-parallel: 1 keeps the order deterministic on a single runner.
+      # GitHub queues matrix jobs in definition order, so the home image goes
+      # first. max-parallel: 1 keeps the order deterministic on the single
+      # orion-lxc runner.
       max-parallel: 1
       matrix:
         include:
-          - label: kiosk
-            system: kiosk-iso
+          - label: home
+            system: home-iso
             target: isoImage
             outdir: iso
             ext: iso

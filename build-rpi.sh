@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CONFIG="radiantwavekiosk-rpi"
+CONFIG="radiantwavehome-rpi"
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 FILENAME="radiantwave-raspberrypi-${TIMESTAMP}.img.zst"
 REPO="$(pwd)"
-NIX_STORE="kiosk-nix-store"
-NIX_STATE="kiosk-nix-state"
+NIX_STORE="home-nix-store"
+NIX_STATE="home-nix-state"
 
 echo "==> Building ${CONFIG}..."
 echo "==> Output: ${REPO}/${FILENAME}"

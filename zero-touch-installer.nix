@@ -1,7 +1,7 @@
-# Parameterized zero-touch installer for kiosk USB images.
+# Parameterized zero-touch installer for home USB images.
 #
 # Usage in flake.nix:
-#   (import ./zero-touch-installer.nix { targetConfig = "radiantwavekiosk"; })
+#   (import ./zero-touch-installer.nix { targetConfig = "radiantwavehome"; })
 #
 # `targetConfig` must name an entry in self.nixosConfigurations. The target
 # closure and its disko partitioning script are derived from that config, so
@@ -46,7 +46,7 @@ in
     };
   };
 
-  environment.variables.KIOSK_FLAKE = "${self}";
+  environment.variables.HOME_FLAKE = "${self}";
 
   networking.networkmanager.enable = true;
 
@@ -57,7 +57,7 @@ in
   systemd.services.NetworkManager-wait-online.enable = false;
 
   systemd.services.zero-touch-install = {
-    description = "Zero-Touch Kiosk Installation";
+    description = "Zero-Touch Home Installation";
 
     wantedBy = [ "multi-user.target" ];
 
@@ -80,7 +80,7 @@ in
 
     environment = {
       NIX_PATH = "nixpkgs=${inputs.nixpkgs}";
-      KIOSK_FLAKE = "${self}";
+      HOME_FLAKE = "${self}";
       DISKO_SCRIPT = "${diskoScript}";
     };
 

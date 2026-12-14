@@ -2,13 +2,13 @@
 let
   radiantApp = radiantwaveApp;
   # Match configuration.nix: when the live updater is enabled, launch through
-  # the mutable /var/lib/radiantwave/current pointer so Android kiosks receive
+  # the mutable /var/lib/radiantwave/current pointer so Android homes receive
   # app updates instead of always running the baked baseline.
   launchBin =
     if config.services.radiantwaveUpdater.enable or false
     then "/var/lib/radiantwave/current/bin/radiantwave"
     else "${radiantApp}/bin/radiantwave";
-  kioskscript = pkgs.writeShellScript "kiosk-start" ''
+  homescript = pkgs.writeShellScript "home-start" ''
     # Wait for the Wayland display to be ready
     for i in {1..10}; do
       if ${pkgs.wlr-randr}/bin/wlr-randr &>/dev/null; then
@@ -18,8 +18,8 @@ let
     done
 
     OUTPUT=$(${pkgs.wlr-randr}/bin/wlr-randr | grep -m1 '^\S' | awk '{print $1}')
-    echo "Rotating output: $OUTPUT" >> /tmp/kiosk.log
-    ${pkgs.wlr-randr}/bin/wlr-randr --output "$OUTPUT" --transform 90 >> /tmp/kiosk.log 2>&1 || echo "wlr-randr failed" >> /tmp/kiosk.log
+    echo "Rotating output: $OUTPUT" >> /tmp/home.log
+    ${pkgs.wlr-randr}/bin/wlr-randr --output "$OUTPUT" --transform 90 >> /tmp/home.log 2>&1 || echo "wlr-randr failed" >> /tmp/home.log
     exec ${launchBin} -d -s
   '';
 in
@@ -49,7 +49,7 @@ in
       # Release the splash screen right before the compositor takes over the display
       sudo -n plymouth quit --wait || true
 
-      exec dbus-run-session cage -- ${kioskscript} > /tmp/kiosk.log 2>&1
+      exec dbus-run-session cage -- ${homescript} > /tmp/home.log 2>&1
     fi
   '';
 }

@@ -87,7 +87,7 @@
       # verbatim, so an image always carries exactly the published closure and
       # never compiles RadiantWave from source. This is an *impure* fetch (no
       # hash), so every eval that reaches the app needs `--impure`: CI, the
-      # kiosk's system.autoUpgrade, and local `build-rpi.sh` all pass it.
+      # home system's autoUpgrade, and local `build-rpi.sh` all pass it.
       manifestFor = manifestFile:
         builtins.fromJSON (builtins.readFile (builtins.fetchurl {
           url = "${channelManifestDir}/${manifestFile}";
@@ -121,7 +121,7 @@
         };
       };
 
-      mkKioskSystem = {
+      mkHomeSystem = {
         system,
         upgradeFlakeRef,
         hostName,
@@ -158,7 +158,7 @@
           ] ++ extraModules;
         };
 
-      mkRpiKioskSystem = {
+      mkRpiHomeSystem = {
         upgradeFlakeRef,
         hostName,
         extraModules ? [],
@@ -201,7 +201,7 @@
           ] ++ extraModules;
         };
 
-      # Zero-touch USB installer image. `targetConfig` names the kiosk system
+      # Zero-touch USB installer image. `targetConfig` names the home system
       # to install: the closure comes from the packages output below and the
       # partitioning script from the paired disk module, so the ISO always
       # installs the matching system for its hardware.
@@ -223,6 +223,7 @@
               environment.systemPackages = [
                 disko.packages.${system}.default
               ];
+              image.baseName = pkgs.lib.mkForce "radiantwave-home";
               isoImage.storeContents = [
                 self.packages.x86_64-linux.${targetConfig}
               ];
@@ -234,12 +235,19 @@
     {
       inherit channelName channelAtticUrl channelManifestDir;
 
-      packages.x86_64-linux.radiantwavekiosk = self.nixosConfigurations.radiantwavekiosk.config.system.build.toplevel;
-      packages.x86_64-linux.radiantwavekiosk-commercial = self.nixosConfigurations.radiantwavekiosk-commercial.config.system.build.toplevel;
-      packages.x86_64-linux.radiantwavekiosk-android = self.nixosConfigurations.radiantwavekiosk-android.config.system.build.toplevel;
-      packages.x86_64-linux.radiantwavekiosk-rpi = self.nixosConfigurations.radiantwavekiosk-rpi.config.system.build.toplevel;
+      packages.x86_64-linux.radiantwavehome = self.nixosConfigurations.radiantwavehome.config.system.build.toplevel;
+      packages.x86_64-linux.radiantwavehome-commercial = self.nixosConfigurations.radiantwavehome-commercial.config.system.build.toplevel;
+      packages.x86_64-linux.radiantwavehome-android = self.nixosConfigurations.radiantwavehome-android.config.system.build.toplevel;
+      packages.x86_64-linux.radiantwavehome-rpi = self.nixosConfigurations.radiantwavehome-rpi.config.system.build.toplevel;
 
-      # Kiosk systems — one per hardware target, no dev/prod siblings.
+      # DO NOT REMOVE: legacy package names for pre-rename tooling. Same store
+      # paths as the radiantwavehome* outputs above; keep them forever.
+      packages.x86_64-linux.radiantwavekiosk = self.nixosConfigurations.radiantwavehome.config.system.build.toplevel;
+      packages.x86_64-linux.radiantwavekiosk-commercial = self.nixosConfigurations.radiantwavehome-commercial.config.system.build.toplevel;
+      packages.x86_64-linux.radiantwavekiosk-android = self.nixosConfigurations.radiantwavehome-android.config.system.build.toplevel;
+      packages.x86_64-linux.radiantwavekiosk-rpi = self.nixosConfigurations.radiantwavehome-rpi.config.system.build.toplevel;
+
+      # Home systems — one per hardware target, no dev/prod siblings.
       #
       # Every config consumes the channel selected at the top of this file
       # (see `channel`): the published manifest whose closure is baked as the
@@ -248,40 +256,40 @@
       # prod; on `dev` it is the dev channel. Because there is exactly one
       # config per hardware type, changes made on `dev` reach prod via a plain
       # merge — no copying.
-      nixosConfigurations = {
-        radiantwavekiosk = mkKioskSystem {
+      nixosConfigurations = rec {
+        radiantwavehome = mkHomeSystem {
           system = "x86_64-linux";
-          hostName = "radiantwavekiosk";
+          hostName = "radiantwavehome";
           diskModule = ./disk-config.nix;
-          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavehome";
           extraModules = [
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
         };
-        radiantwavekiosk-commercial = mkKioskSystem {
+        radiantwavehome-commercial = mkHomeSystem {
           system = "x86_64-linux";
-          hostName = "radiantwavekiosk-commercial";
+          hostName = "radiantwavehome-commercial";
           diskModule = ./commercial-disk-config.nix;
-          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk-commercial";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavehome-commercial";
           extraModules = [
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
         };
         # Rotated screen for android-style displays.
-        radiantwavekiosk-android = mkKioskSystem {
+        radiantwavehome-android = mkHomeSystem {
           system = "x86_64-linux";
-          hostName = "radiantwavekiosk-android";
+          hostName = "radiantwavehome-android";
           diskModule = ./disk-config.nix;
-          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk-android";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavehome-android";
           extraModules = [
             ./rotated_display.nix
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
         };
         # Raspberry Pi 5.
-        radiantwavekiosk-rpi = mkRpiKioskSystem {
-          hostName = "radiantwavekiosk-rpi";
-          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavekiosk-rpi";
+        radiantwavehome-rpi = mkRpiHomeSystem {
+          hostName = "radiantwavehome-rpi";
+          upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git${channel.gitRef}#radiantwavehome-rpi";
           extraModules = [
             (radiantwaveUpdaterModule {
               repo = channel.atticRepo;
@@ -299,18 +307,44 @@
         # out on the `dev` branch (the channel block above selects the dev
         # manifest, attic repo, and upgrade ref), so there are no separate
         # -dev ISOs.
-        kiosk-iso = mkIso {
-          targetConfig = "radiantwavekiosk";
+        home-iso = mkIso {
+          targetConfig = "radiantwavehome";
           diskModule = ./disk-config.nix;
         };
         commercial-iso = mkIso {
-          targetConfig = "radiantwavekiosk-commercial";
+          targetConfig = "radiantwavehome-commercial";
           diskModule = ./commercial-disk-config.nix;
         };
         android-iso = mkIso {
-          targetConfig = "radiantwavekiosk-android";
+          targetConfig = "radiantwavehome-android";
           diskModule = ./disk-config.nix;
         };
+
+        # ============================================================
+        # DO NOT REMOVE THESE LEGACY ALIASES. EVER.
+        #
+        # Every kiosk deployed before the kiosk -> home rename has the old
+        # attribute name baked into its nixos-upgrade.service:
+        #
+        #   --flake git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git#radiantwavekiosk
+        #
+        # On its next auto-upgrade the box evaluates that old name, resolves
+        # this alias, switches to the config above, and -- as part of that
+        # switch -- rewrites the unit to #radiantwavehome. From then on it
+        # never needs the alias again.
+        #
+        # But any box that is offline when the rename lands still needs it when
+        # it comes back, even months later, and there is no way to know which
+        # ones are still out there. The aliases evaluate to the exact same
+        # configuration, so they cost nothing to keep. Deleting one strands
+        # every pre-rename kiosk that has not switched yet: its auto-upgrade
+        # fails at evaluation and it stays on its current closure forever.
+        # ============================================================
+        radiantwavekiosk = radiantwavehome;
+        radiantwavekiosk-commercial = radiantwavehome-commercial;
+        radiantwavekiosk-android = radiantwavehome-android;
+        radiantwavekiosk-rpi = radiantwavehome-rpi;
+        kiosk-iso = home-iso;
       };
     };
 }

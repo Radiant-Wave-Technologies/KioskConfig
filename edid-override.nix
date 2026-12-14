@@ -3,7 +3,7 @@
 with lib;
 
 let
-  cfg = config.services.kioskEdid;
+  cfg = config.services.homeEdid;
 
   overrideModule = types.submodule {
     options = {
@@ -37,7 +37,7 @@ let
   };
 in
 {
-  options.services.kioskEdid = {
+  options.services.homeEdid = {
     enable = mkEnableOption "forcing custom EDIDs on one or more display connectors";
 
     overrides = mkOption {
@@ -58,7 +58,7 @@ in
 
   config = mkIf cfg.enable {
     hardware.firmware = map
-      (o: pkgs.runCommand "kiosk-edid-firmware-${o.connector}" { } ''
+      (o: pkgs.runCommand "home-edid-firmware-${o.connector}" { } ''
         mkdir -p $out/lib/firmware/edid
         cp ${o.edidFile} $out/lib/firmware/edid/${o.connector}.bin
       '')

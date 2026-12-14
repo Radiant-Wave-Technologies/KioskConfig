@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=RadiantWave
-Description=RadiantWave kiosk splash screen
+Description=RadiantWave home splash screen
 ModuleName=script
 
 [script]

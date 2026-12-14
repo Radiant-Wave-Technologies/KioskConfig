@@ -22,8 +22,8 @@ let
   #   headscale preauthkeys create --user <user-id> --reusable --expiration 8760h
   #
   # A single-use key only ever enrolls one node, which would mean a fresh key
-  # plus a rebuild for every kiosk that joins the fleet. A reusable key lets any
-  # number of kiosks enroll unattended, and the timer below retries the join so
+  # plus a rebuild for every home that joins the fleet. A reusable key lets any
+  # number of homes enroll unattended, and the timer below retries the join so
   # a node that misses its window at boot heals on its own.
   headscaleAuthKey = "hskey-auth-UfU_eS_sdOu6-CjrqrVdDJFRFsPnaTtK5sFuCiVlffJAS7uQ1wX1_65MNk205WGsF4clOiBD3ZOV-";
 in
@@ -78,11 +78,11 @@ in
     }
   ];
 
-  # Let the kiosk app apply pending updates by restarting its own TTY
+  # Let the home app apply pending updates by restarting its own TTY
   # session (re-autologin -> fresh cage + RadiantWave). Scoped to exactly
   # one unit and verb; everything else keeps stock (denied) policy.
   security.polkit.enable = true;
-  environment.etc."polkit-1/rules.d/10-kiosk-getty.rules".text = ''
+  environment.etc."polkit-1/rules.d/10-home-getty.rules".text = ''
     polkit.addRule(function(action, subject) {
       if (subject.user !== "kiosk") return null;
       if (action.id !== "org.freedesktop.systemd1.manage-units") return null;
@@ -105,7 +105,7 @@ in
   ############################################################
   # The node joins the RadiantWave Headscale server at
   # hs.radiantwavetech.com using the *hardware serial* as its Tailscale
-  # node name (not networking.hostName), so a kiosk is always reachable at
+  # node name (not networking.hostName), so a home is always reachable at
   # <serial> even though every variant shares one hostName per branch.
   #
   # The preauth key is set in `headscaleAuthKey` in the let block at the
@@ -116,7 +116,7 @@ in
     useRoutingFeatures = "client";
   };
 
-  # Reach the kiosk's services (SSH, etc.) over the tailnet without extra
+  # Reach the home's services (SSH, etc.) over the tailnet without extra
   # per-port rules. Membership is gated by the preauth key.
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
@@ -129,7 +129,7 @@ in
       Type = "oneshot";
       # Deliberately no RemainAfterExit: the unit has to fall back to inactive
       # so the timer below can trigger it again. The script is idempotent, so
-      # re-running it on an already-joined kiosk is a cheap no-op.
+      # re-running it on an already-joined home is a cheap no-op.
     };
     path = [ pkgs.tailscale pkgs.coreutils pkgs.gnused pkgs.gnugrep ];
     script = ''
@@ -202,13 +202,13 @@ in
   # The join only needs to happen once per node, but it fails for reasons
   # outside our control: the network may not be usable yet at boot, tailscaled
   # may be restarted later, or the preauth key may be rotated out from under
-  # the fleet. A timer re-runs the (idempotent) join so a kiosk recovers on its
+  # the fleet. A timer re-runs the (idempotent) join so a home recovers on its
   # own instead of needing a manual `systemctl restart`.
   #
   # This replaces the old behavior where the one-shot unit failed once at boot
   # and stayed failed forever (Restart=no, NRestarts=0).
   systemd.timers.radiantwave-tailscale-auth = {
-    description = "Periodically ensure the kiosk is joined to the tailnet";
+    description = "Periodically ensure the home is joined to the tailnet";
     wantedBy = [ "timers.target" ];
     timerConfig = {
       # The join is attempted at boot via multi-user.target above; this is the
@@ -283,7 +283,7 @@ in
 
   services.getty.autologinUser = "kiosk";
 
-  # --- The Kiosk Startup Script ---
+  # --- The Home Startup Script ---
   environment.loginShellInit = ''
    if [ "$(tty)" = "/dev/tty1" ]; then
       export GODEBUG=netdns=cgo
@@ -310,7 +310,7 @@ in
       # Release the splash screen right before the compositor takes over the display
       sudo -n plymouth quit --wait || true
 
-      exec dbus-run-session cage -- ${launchBin} -d -s > /tmp/kiosk.log 2>&1
+      exec dbus-run-session cage -- ${launchBin} -d -s > /tmp/home.log 2>&1
     fi
   '';
 
@@ -323,7 +323,7 @@ in
   # New sinks with no stored volume default to ~40% in WirePlumber 0.5+.
   # Force every newly-created sink to 100% so switching the default sink
   # never changes the volume.
-  services.pipewire.wireplumber.extraConfig."99-kiosk-audio" = {
+  services.pipewire.wireplumber.extraConfig."99-home-audio" = {
     "wireplumber.settings"."device.routes.default-sink-volume" = 1.0;
   };
 
