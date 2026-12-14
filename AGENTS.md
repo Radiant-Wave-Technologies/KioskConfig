@@ -118,6 +118,7 @@ It only completes while all of these hold:
 - The Gitea repo stays public (old kiosks carry no tokens or keys) and keeps `main` as its default branch, plus `dev` for dev-channel systems.
 - The migration commit reaches **both** remotes on **both** branches. Miss one and those kiosks keep re-fetching their own old config and never move.
 - The GitHub repo stays public: after the switch, anonymous HTTPS cloning of GitHub is the kiosk's only upgrade path.
+- The `dev` branch must exist on GitHub. Dev-channel kiosks poll `...?ref=dev`, so until `dev` is pushed to `origin` their auto-upgrade cannot resolve at all.
 
 ```bash
 git push origin main && git push archive main
