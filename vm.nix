@@ -31,7 +31,10 @@
 
   # Keep the VM bootable on its own disk.
   boot.loader.systemd-boot.enable = lib.mkForce true;
-  boot.loader.efi.canTouchEfiVariables = lib.mkForce true;
+  # The QEMU EDK2 setup has no persistent NVRAM store; the firmware boots the
+  # removable-path fallback \EFI\BOOT\BOOTAA64.EFI from /boot instead.
+  boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
+  boot.kernelParams = [ "console=ttyAMA0" ];
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
     fsType = "ext4";
