@@ -172,11 +172,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797357266,
-        "narHash": "sha256-v5sVhT8Wjuo1hmIAvmO9Xm7Lw6RNMp66zay+NgpxRYY=",
+        "lastModified": 1797363042,
+        "narHash": "sha256-AzQPB/WVBNzOmFFZkb40kJaKGcT93/8EoW+AOB6YCbc=",
         "ref": "drm-kms",
-        "rev": "6ba9eeabd04c2b0a7cf034f15413eb028fe9148e",
-        "revCount": 148,
+        "rev": "503653d5b8088246101e2d259fe0765aa19216d2",
+        "revCount": 149,
         "type": "git",
         "url": "ssh://git@github.com/Radiant-Wave-Technologies/radiantwave.git"
       },
