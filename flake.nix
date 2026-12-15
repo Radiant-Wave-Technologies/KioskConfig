@@ -211,12 +211,27 @@
       # VM test system (drm-kms branch only). Uses the app from the radiantwave
       # drm-kms flake input and the shared kiosk config, minus fleet-only bits.
       mkVmSystem = { system ? "aarch64-linux" }:
+        let
+          vmPkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfree = true;
+            overlays = [
+              (final: prev: {
+                sdl3 = prev.sdl3.overrideAttrs (old: {
+                  patches = (old.patches or [ ]) ++ [ ./sdl3-kmsdrm-xrgb8888.patch ];
+                });
+              })
+            ];
+          };
+        in
         nixpkgs.lib.nixosSystem {
           inherit system;
 
           specialArgs = {
             upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git?ref=drm-kms#radiantwavehome-vm";
-            radiantwaveApp = inputs.radiantwave.packages.${system}.default;
+            # Build the app from the drm-kms source tree with the same
+            # patched SDL3 as the system closure.
+            radiantwaveApp = vmPkgs.callPackage "${inputs.radiantwave}/nix/package.nix" { };
             radiantwavePlymouth = mkRadiantwavePlymouth;
           };
 
