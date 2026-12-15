@@ -1,0 +1,34 @@
+From 1ef07d6363028a60c27451520d3382a4ccb2fb52 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Wed, 9 Dec 2026 08:36:43 +0100
+Subject: [PATCH] kmsdrm: add ARGB8888 surfaces' framebuffers as XRGB8888
+
+The window's GBM surface is ARGB8888, and SDL adds its buffers as
+ARGB8888 framebuffers. Scanout ignores alpha, and some primary planes
+take only XRGB8888: on virtio-gpu, drmModeSetCrtc() fails with EINVAL
+and nothing is shown ("Could not set videomode on CRTC"). Add them as
+XRGB8888, the same buffer without alpha.
+---
+ src/video/kmsdrm/SDL_kmsdrmvideo.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/video/kmsdrm/SDL_kmsdrmvideo.c b/src/video/kmsdrm/SDL_kmsdrmvideo.c
+index c0fc106c37260..7f1433790ba8c 100644
+--- a/src/video/kmsdrm/SDL_kmsdrmvideo.c
++++ b/src/video/kmsdrm/SDL_kmsdrmvideo.c
+@@ -365,6 +365,12 @@ KMSDRM_FBInfo *KMSDRM_FBFromBO(_THIS, struct gbm_bo *bo)
+     w = KMSDRM_gbm_bo_get_width(bo);
+     h = KMSDRM_gbm_bo_get_height(bo);
+     format = KMSDRM_gbm_bo_get_format(bo);
++    /* The window's surface is ARGB8888, but scanout ignores alpha, and some
++       planes take only XRGB8888 (virtio-gpu's primary plane): add the
++       framebuffer as XRGB8888, or drmModeSetCrtc() fails with EINVAL. */
++    if (format == GBM_FORMAT_ARGB8888) {
++        format = GBM_FORMAT_XRGB8888;
++    }
+ 
+     if (KMSDRM_drmModeAddFB2WithModifiers &&
+         KMSDRM_gbm_bo_get_modifier &&
+-- 
+2.47.3
+

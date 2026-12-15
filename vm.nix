@@ -3,6 +3,18 @@
 {
   networking.hostName = lib.mkForce "radiantwavehome-vm";
 
+  # SDL 3.4.8 registers ARGB8888 GBM buffers as ARGB8888 framebuffers, but
+  # virtio-gpu's primary plane only accepts XRGB8888, so SetCrtc/atomic commit
+  # fails with EINVAL and the fbcon remains on screen. Apply the upstream
+  # fix (SDL PR #16928) to the VM's SDL3 build.
+  nixpkgs.overlays = [
+    (final: prev: {
+      sdl3 = prev.sdl3.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./sdl3-kmsdrm-xrgb8888.patch ];
+      });
+    })
+  ];
+
   # Virtual hardware: virtio disk/net/gpu/input.
   boot.initrd.availableKernelModules = lib.mkForce [
     "virtio_pci"
