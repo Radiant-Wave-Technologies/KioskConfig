@@ -5,6 +5,13 @@
     disko.inputs.nixpkgs.follows = "nixpkgs";
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
+
+    # drm-kms branch: VM builds test the app straight from the app branch
+    # instead of the published Attic manifest.
+    radiantwave = {
+      url = "git+ssh://git@github.com/Radiant-Wave-Technologies/radiantwave.git?ref=drm-kms";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -201,6 +208,30 @@
           ] ++ extraModules;
         };
 
+      # VM test system (drm-kms branch only). Uses the app from the radiantwave
+      # drm-kms flake input and the shared kiosk config, minus fleet-only bits.
+      mkVmSystem = { system ? "aarch64-linux" }:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+
+          specialArgs = {
+            upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git?ref=drm-kms#radiantwavehome-vm";
+            radiantwaveApp = inputs.radiantwave.packages.${system}.default;
+            radiantwavePlymouth = mkRadiantwavePlymouth;
+          };
+
+          modules = [
+            { nixpkgs.config.allowUnfree = true; }
+            {
+              networking.hostName = "radiantwavehome-vm";
+              system.configurationRevision = revision;
+            }
+            ./configuration.nix
+            ./kiosk-display.nix
+            ./vm.nix
+          ];
+        };
+
       # Zero-touch USB installer image. `targetConfig` names the home system
       # to install: the closure comes from the packages output below and the
       # partitioning script from the paired disk module, so the ISO always
@@ -239,6 +270,7 @@
       packages.x86_64-linux.radiantwavehome-commercial = self.nixosConfigurations.radiantwavehome-commercial.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavehome-android = self.nixosConfigurations.radiantwavehome-android.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavehome-rpi = self.nixosConfigurations.radiantwavehome-rpi.config.system.build.toplevel;
+      packages.aarch64-linux.radiantwavehome-vm = self.nixosConfigurations.radiantwavehome-vm.config.system.build.toplevel;
 
       # DO NOT REMOVE: legacy package names for pre-rename tooling. Same store
       # paths as the radiantwavehome* outputs above; keep them forever.
@@ -286,6 +318,10 @@
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
         };
+        # Local test VM (drm-kms branch). Display backend is selected at build
+        # time with RADIANTWAVE_DISPLAY_BACKEND=wayland|kmsdrm (impure eval).
+        radiantwavehome-vm = mkVmSystem { system = "aarch64-linux"; };
+
         # Raspberry Pi 5.
         radiantwavehome-rpi = mkRpiHomeSystem {
           hostName = "radiantwavehome-rpi";
