@@ -6,12 +6,6 @@
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
 
-    # drm-kms branch: VM builds test the app straight from the app branch
-    # instead of the published Attic manifest.
-    radiantwave = {
-      url = "git+ssh://git@github.com/Radiant-Wave-Technologies/radiantwave.git?ref=drm-kms";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -56,12 +50,6 @@
               $out/share/plymouth/themes/radiantwave/radiantwave.script
           '';
         };
-
-      plainPkgs = system: import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
-      stockApp = system: (plainPkgs system).callPackage "${inputs.radiantwave}/nix/package.nix" { };
 
       revision = self.rev or self.dirtyRev or null;
 
@@ -216,36 +204,6 @@
           ] ++ extraModules;
         };
 
-      # Real-hardware drm-kms test config for the single bedroom kiosk.
-      # Builds RadiantWave from the drm-kms source branch, disables the
-      # manifest app updater, runs KMSDRM directly, and points autoUpgrade
-      # back at this branch + attribute.
-      mkDrmKmsHomeSystem = { system ? "x86_64-linux" }:
-        nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          specialArgs = {
-            upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git?ref=drm-kms#radiantwavehome-drm-kms";
-            radiantwaveApp = stockApp system;
-            radiantwavePlymouth = mkRadiantwavePlymouth;
-          };
-
-          modules = [
-            { nixpkgs.config.allowUnfree = true; }
-            {
-              networking.hostName = "radiantwavekiosk";
-              system.configurationRevision = revision;
-            }
-            ./configuration.nix
-            ./kiosk-display.nix
-            { radiantwave.displayBackend = nixpkgs.lib.mkForce "kmsdrm"; }
-            disko.nixosModules.disko
-            ./disk-config.nix
-            nixos-facter-modules.nixosModules.facter
-            { facter.reportPath = ./facter.json; }
-          ];
-        };
-
       # Zero-touch USB installer image. `targetConfig` names the home system
       # to install: the closure comes from the packages output below and the
       # partitioning script from the paired disk module, so the ISO always
@@ -284,7 +242,6 @@
       packages.x86_64-linux.radiantwavehome-commercial = self.nixosConfigurations.radiantwavehome-commercial.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavehome-android = self.nixosConfigurations.radiantwavehome-android.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavehome-rpi = self.nixosConfigurations.radiantwavehome-rpi.config.system.build.toplevel;
-      packages.x86_64-linux.radiantwavehome-drm-kms = self.nixosConfigurations.radiantwavehome-drm-kms.config.system.build.toplevel;
 
       # DO NOT REMOVE: legacy package names for pre-rename tooling. Same store
       # paths as the radiantwavehome* outputs above; keep them forever.
@@ -332,7 +289,6 @@
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
         };
-        radiantwavehome-drm-kms = mkDrmKmsHomeSystem { system = "x86_64-linux"; };
 
         # Raspberry Pi 5.
         radiantwavehome-rpi = mkRpiHomeSystem {
