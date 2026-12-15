@@ -41,6 +41,10 @@ on:
       - "*"
 
 env:
+  # Fleet age identity for the encrypted secrets in ./secrets/. The flake reads
+  # this through builtins.getEnv at eval time (--impure) and bakes it into the
+  # target system's activation so a newly installed home can decrypt secrets.
+  KIOSK_AGE_KEY: ${{ secrets.KIOSK_AGE_KEY }}
   # Both channel caches plus the Raspberry Pi cachix, so a build can substitute
   # from whichever channel the checked-out ref selects. tarball-ttl=0 keeps the
   # eval-time manifest fetch (builtins.fetchurl in flake.nix) from reusing a
@@ -149,6 +153,13 @@ jobs:
 
       - name: Prepare output directory
         run: mkdir -p $RUNNER_TEMP/radiantwave
+
+      - name: Verify kiosk age key secret is available
+        run: |
+          if [ -z "${KIOSK_AGE_KEY:-}" ]; then
+            echo "ERROR: the KIOSK_AGE_KEY GitHub Actions secret is required to bake the fleet age key into images." >&2
+            exit 1
+          fi
 
       - name: Build ${{ matrix.label }}
         run: |

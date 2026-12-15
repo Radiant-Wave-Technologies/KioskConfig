@@ -15,17 +15,18 @@ let
     else "/run/current-system/sw/bin/radiantwave";
   myKey = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4qWNZnYU5JaqR9c2qh6oFZktzVNBOx42PfDaGofCL6 cnclack@pm.me macbook" ];
 
-  # Headscale preauth key. Paste/replace here.
-  #
-  # This MUST be a *reusable* key with a long expiry (1 year is good), created
-  # with:
+  # Headscale preauth key, encrypted to the fleet age key in ./secrets/age.pub.
+  # The ciphertext is committed and baked into every system generation; the
+  # service decrypts it only when it actually needs to join the tailnet. See
+  # ./secrets/README.md for rotation. The key must be reusable with a long
+  # expiry (1 year is good), created with:
   #   headscale preauthkeys create --user <user-id> --reusable --expiration 8760h
   #
   # A single-use key only ever enrolls one node, which would mean a fresh key
   # plus a rebuild for every home that joins the fleet. A reusable key lets any
   # number of homes enroll unattended, and the timer below retries the join so
   # a node that misses its window at boot heals on its own.
-  headscaleAuthKey = "hskey-auth-rmJ3Fu93j2Di-1ErVlD5mRAJOU2iqcxsSOwUyhQDLoS_-p-ZR3l1gof93nUYOZoqrc-q1oUAzyZei";
+  headscaleAuthKeyFile = ./secrets/headscale-auth-key.age;
 in
 {
   ############################################################
@@ -109,9 +110,12 @@ in
   # to the hardware serial before provisioning. This lets support map an email
   # or license key to the node and its tailnet IP.
   #
-  # The preauth key is set in `headscaleAuthKey` in the let block at the
-  # top of this file. NOTE: it ends up in the world-readable /nix/store, so
-  # keep this file out of public repos while a live key is in it.
+  # The preauth key is encrypted at rest in ./secrets/headscale-auth-key.age
+  # and decrypted on demand with the fleet age key at
+  # /var/lib/radiantwave-secrets/age.key (see secrets.nix). Rotating the secret
+  # in the repo is enough: autoUpgrade picks up the new ciphertext from the
+  # flake revision, so no image rebuild or SSH touch is needed for existing
+  # homes.
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "client";
@@ -132,7 +136,7 @@ in
       # so the timer below can trigger it again. The script is idempotent, so
       # re-running it on an already-joined home is a cheap no-op.
     };
-    path = [ pkgs.tailscale pkgs.coreutils pkgs.gnused pkgs.gnugrep ];
+    path = [ pkgs.tailscale pkgs.age pkgs.coreutils pkgs.gnused pkgs.gnugrep ];
     script = ''
       set -eu
 
@@ -181,10 +185,27 @@ in
         exit 0
       fi
 
+      # Decrypt only when we actually need to join. The ciphertext comes from
+      # the current system generation (so a flake update rotates it), and the
+      # age identity stays outside the Nix store in /var/lib.
+      age_key_file=${pkgs.lib.escapeShellArg config.radiantwaveSecrets.ageKeyPath}
+      if [ ! -r "$age_key_file" ]; then
+        echo "radiantwave-tailscale-auth: missing age key at $age_key_file" >&2
+        exit 1
+      fi
+      auth_key="$(${pkgs.age}/bin/age --decrypt --identity "$age_key_file" ${headscaleAuthKeyFile})" || {
+        echo "radiantwave-tailscale-auth: failed to decrypt ${headscaleAuthKeyFile}" >&2
+        exit 1
+      }
+      if [ -z "$auth_key" ]; then
+        echo "radiantwave-tailscale-auth: decrypted headscale auth key is empty" >&2
+        exit 1
+      fi
+
       echo "radiantwave-tailscale-auth: joining as '$desired' (state: ''${state:-unknown})"
       for _ in $(seq 1 30); do
         if tailscale up \
-             --auth-key=${pkgs.lib.escapeShellArg headscaleAuthKey} \
+             --auth-key="$auth_key" \
              --login-server=https://hs.radiantwavetech.com \
              --hostname="$desired" \
              --accept-dns=false

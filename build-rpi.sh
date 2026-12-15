@@ -16,6 +16,7 @@ podman volume create "${NIX_STORE}" 2>/dev/null || true
 podman volume create "${NIX_STATE}" 2>/dev/null || true
 
 podman run --rm \
+    -e KIOSK_AGE_KEY \
     -v "${REPO}:/repo" \
     -v "${NIX_STORE}:/nix/store" \
     -v "${NIX_STATE}:/nix/var/nix" \

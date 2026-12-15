@@ -6,3 +6,6 @@ wifi-psk.txt
 *.qcow2
 VERIFY-DEV.md
 VERIFY-PROD.md
+# Fleet age identities are never committed; only the public key and ciphertexts.
+secrets/*.key
+secrets/age.key
