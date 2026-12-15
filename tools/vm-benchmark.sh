@@ -36,13 +36,15 @@ sample_sys_cpu() {
   echo "app_pid=${PID:-none}"
   echo "app_cmd=$(tr '\0' ' ' < /proc/${PID:-0}/cmdline 2>/dev/null || true)"
   echo "video_driver=$(grep 'SDL video driver' "$LOG" 2>/dev/null | tail -n1)"
-  echo "cage_processes=$(pgrep -c cage 2>/dev/null || echo 0)"
-  echo "seatd_processes=$(pgrep -c seatd 2>/dev/null || echo 0)"
+  echo "cage_processes=$(pgrep -c cage 2>/dev/null || true)"
+  echo "seatd_processes=$(pgrep -c seatd 2>/dev/null || true)"
   if [ -z "$PID" ]; then
     echo "error=radiantwave not running"
     exit 1
   fi
 
+  start_row=1
+  [ -r "$METRICS" ] && start_row=$(($(wc -l < "$METRICS") + 1))
   p0=$(sample_proc_ticks "$PID")
   read -r s0 i0 < <(sample_sys_cpu)
   rss_sum=0; rss_count=0; rss_max=0
@@ -72,8 +74,8 @@ sample_sys_cpu() {
 
   if [ -r "$METRICS" ]; then
     echo "--- frame metrics summary ---"
-    awk -F, '
-      NR==1 {next}
+    awk -F, -v start="$start_row" '
+      NR<start {next}
       {
         rows++; fps+=$3; frame+=$4; p95+=$5; slow+=$10
         if ($6 > maxf) maxf=$6
