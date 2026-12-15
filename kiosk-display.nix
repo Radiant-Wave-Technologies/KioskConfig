@@ -40,8 +40,10 @@ in
 
           # Direct DRM/KMS: no compositor, no session bus, no seatd.
           export SDL_VIDEODRIVER=kmsdrm
-          # Force the legacy CRTC/page-flip path. The atomic path leaves the
-          # fbcon primary plane in place on the QEMU virtio-gpu test device.
+          # SDL 3.4.8's atomic KMSDRM path fails with EINVAL on the QEMU
+          # virtio-gpu test device (atomic commit on pageflip). The legacy
+          # CRTC/page-flip path works once the ARGB8888->XRGB8888 framebuffer
+          # patch is applied (see vm.nix).
           export SDL_KMSDRM_ATOMIC=0
           export RADIANTWAVE_METRICS_FILE=/home/kiosk/radiantwave-metrics.csv
 
