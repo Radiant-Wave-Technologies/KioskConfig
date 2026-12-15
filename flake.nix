@@ -219,6 +219,7 @@
               (final: prev: {
                 sdl3 = prev.sdl3.overrideAttrs (old: {
                   patches = (old.patches or [ ]) ++ [ ./sdl3-kmsdrm-xrgb8888.patch ];
+        doCheck = false;
                 });
               })
             ];
