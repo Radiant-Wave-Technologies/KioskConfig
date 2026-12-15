@@ -40,6 +40,9 @@ in
 
           # Direct DRM/KMS: no compositor, no session bus, no seatd.
           export SDL_VIDEODRIVER=kmsdrm
+          # Force the legacy CRTC/page-flip path. The atomic path leaves the
+          # fbcon primary plane in place on the QEMU virtio-gpu test device.
+          export SDL_KMSDRM_ATOMIC=0
           export RADIANTWAVE_METRICS_FILE=/home/kiosk/radiantwave-metrics.csv
 
           # Pin system audio to 100% and unmute before launching RadiantWave
