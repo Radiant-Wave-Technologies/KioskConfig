@@ -62,6 +62,9 @@ in
 
           # Direct DRM/KMS: no compositor, no session bus, no seatd.
           export SDL_VIDEODRIVER=kmsdrm
+          # SDL 3.4.8's atomic KMSDRM path fails its first pageflip commit on
+          # the tested amdgpu hardware; the legacy CRTC/page-flip path is clean.
+          export SDL_KMSDRM_ATOMIC=0
 
           # Pin system audio to 100% and unmute before launching RadiantWave
           ${pkgs.systemd}/bin/systemctl --user start radiantwave-audio-init.service || true
