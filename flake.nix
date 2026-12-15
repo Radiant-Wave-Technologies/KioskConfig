@@ -77,6 +77,15 @@
       # of waiting for a published Attic manifest.
       sourceApp = system: (sourcePkgs system).callPackage "${inputs.radiantwave}/nix/package.nix" { };
 
+      # Same, but against stock nixpkgs binaries (no SDL3 overlay) for real
+      # hardware test builds where the virtio-gpu XRGB8888 workaround is not
+      # needed and we do not want to rebuild ffmpeg/mpv from source.
+      plainPkgs = system: import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+      stockApp = system: (plainPkgs system).callPackage "${inputs.radiantwave}/nix/package.nix" { };
+
       revision = self.rev or self.dirtyRev or null;
 
       # DEV/PROD CHANNEL SELECTOR — the single block that differs between the
@@ -265,13 +274,12 @@
 
           specialArgs = {
             upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git?ref=drm-kms#radiantwavehome-drm-kms";
-            radiantwaveApp = sourceApp system;
+            radiantwaveApp = stockApp system;
             radiantwavePlymouth = mkRadiantwavePlymouth;
           };
 
           modules = [
             { nixpkgs.config.allowUnfree = true; }
-            { nixpkgs.overlays = [ sdl3Overlay ]; }
             {
               networking.hostName = "radiantwavekiosk";
               system.configurationRevision = revision;
