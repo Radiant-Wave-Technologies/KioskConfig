@@ -57,29 +57,6 @@
           '';
         };
 
-      # SDL 3.4.8 registers ARGB8888 GBM buffers as ARGB8888 framebuffers,
-      # but virtio-gpu's primary plane only accepts XRGB8888. Apply upstream
-      # SDL PR #16928 to the SDL3 used by the drm-kms VM and test homes.
-      sdl3Overlay = final: prev: {
-        sdl3 = prev.sdl3.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [ ./sdl3-kmsdrm-xrgb8888.patch ];
-          doCheck = false;
-        });
-      };
-
-      sourcePkgs = system: import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-        overlays = [ sdl3Overlay ];
-      };
-
-      # Build RadiantWave from the drm-kms source tree (flake input) instead
-      # of waiting for a published Attic manifest.
-      sourceApp = system: (sourcePkgs system).callPackage "${inputs.radiantwave}/nix/package.nix" { };
-
-      # Same, but against stock nixpkgs binaries (no SDL3 overlay) for real
-      # hardware test builds where the virtio-gpu XRGB8888 workaround is not
-      # needed and we do not want to rebuild ffmpeg/mpv from source.
       plainPkgs = system: import nixpkgs {
         inherit system;
         config.allowUnfree = true;
@@ -180,6 +157,7 @@
               system.configurationRevision = revision;
             }
             ./configuration.nix
+            ./kiosk-display.nix
             ./radiantwave-updater.nix
             disko.nixosModules.disko
             diskModule
@@ -218,6 +196,7 @@
               ];
             })
             ./configuration.nix
+            ./kiosk-display.nix
             ./radiantwave-updater.nix
             {
               networking.hostName = hostName;
@@ -235,33 +214,6 @@
               ];
             }
           ] ++ extraModules;
-        };
-
-      # VM test system (drm-kms branch only). Uses the app from the radiantwave
-      # drm-kms flake input and the shared kiosk config, minus fleet-only bits.
-      mkVmSystem = { system ? "aarch64-linux" }:
-        nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          specialArgs = {
-            upgradeFlakeRef = "git+https://github.com/Radiant-Wave-Technologies/KioskConfig.git?ref=drm-kms#radiantwavehome-vm";
-            # Build the app from the drm-kms source tree with the same
-            # patched SDL3 as the system closure.
-            radiantwaveApp = sourceApp system;
-            radiantwavePlymouth = mkRadiantwavePlymouth;
-          };
-
-          modules = [
-            { nixpkgs.config.allowUnfree = true; }
-            { nixpkgs.overlays = [ sdl3Overlay ]; }
-            {
-              networking.hostName = "radiantwavehome-vm";
-              system.configurationRevision = revision;
-            }
-            ./configuration.nix
-            ./kiosk-display.nix
-            ./vm.nix
-          ];
         };
 
       # Real-hardware drm-kms test config for the single bedroom kiosk.
@@ -332,7 +284,6 @@
       packages.x86_64-linux.radiantwavehome-commercial = self.nixosConfigurations.radiantwavehome-commercial.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavehome-android = self.nixosConfigurations.radiantwavehome-android.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavehome-rpi = self.nixosConfigurations.radiantwavehome-rpi.config.system.build.toplevel;
-      packages.aarch64-linux.radiantwavehome-vm = self.nixosConfigurations.radiantwavehome-vm.config.system.build.toplevel;
       packages.x86_64-linux.radiantwavehome-drm-kms = self.nixosConfigurations.radiantwavehome-drm-kms.config.system.build.toplevel;
 
       # DO NOT REMOVE: legacy package names for pre-rename tooling. Same store
@@ -381,9 +332,6 @@
             (radiantwaveUpdaterModule { repo = channel.atticRepo; baseline = publishedPath "manifest.json"; })
           ];
         };
-        # Local test VM (drm-kms branch). Display backend is selected at build
-        # time with RADIANTWAVE_DISPLAY_BACKEND=wayland|kmsdrm (impure eval).
-        radiantwavehome-vm = mkVmSystem { system = "aarch64-linux"; };
         radiantwavehome-drm-kms = mkDrmKmsHomeSystem { system = "x86_64-linux"; };
 
         # Raspberry Pi 5.

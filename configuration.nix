@@ -25,7 +25,7 @@ let
   # plus a rebuild for every home that joins the fleet. A reusable key lets any
   # number of homes enroll unattended, and the timer below retries the join so
   # a node that misses its window at boot heals on its own.
-  headscaleAuthKey = "hskey-auth-UfU_eS_sdOu6-CjrqrVdDJFRFsPnaTtK5sFuCiVlffJAS7uQ1wX1_65MNk205WGsF4clOiBD3ZOV-";
+  headscaleAuthKey = "hskey-auth-rmJ3Fu93j2Di-1ErVlD5mRAJOU2iqcxsSOwUyhQDLoS_-p-ZR3l1gof93nUYOZoqrc-q1oUAzyZei";
 in
 {
   ############################################################
@@ -104,9 +104,10 @@ in
   # Tailscale (self-hosted Headscale control plane)
   ############################################################
   # The node joins the RadiantWave Headscale server at
-  # hs.radiantwavetech.com using the *hardware serial* as its Tailscale
-  # node name (not networking.hostName), so a home is always reachable at
-  # <serial> even though every variant shares one hostName per branch.
+  # hs.radiantwavetech.com using the active license key (from
+  # ~/.local/radiantwave/license.txt) as its Tailscale node name, falling back
+  # to the hardware serial before provisioning. This lets support map an email
+  # or license key to the node and its tailnet IP.
   #
   # The preauth key is set in `headscaleAuthKey` in the let block at the
   # top of this file. NOTE: it ends up in the world-readable /nix/store, so
@@ -121,7 +122,7 @@ in
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
   systemd.services.radiantwave-tailscale-auth = {
-    description = "Join the RadiantWave tailnet using the hardware serial as node name";
+    description = "Join/rename the RadiantWave tailnet node by license key";
     after = [ "tailscaled.service" "network-online.target" ];
     wants = [ "tailscaled.service" "network-online.target" ];
     wantedBy = [ "multi-user.target" ];
@@ -135,45 +136,57 @@ in
     script = ''
       set -eu
 
-      # Hardware serial. x86 exposes it via DMI; Raspberry Pi exposes it in
-      # the device tree (null-terminated), mirrored under /proc/device-tree.
-      serial=""
-      for f in \
-        /sys/class/dmi/id/product_serial \
-        /sys/class/dmi/id/board_serial \
-        /sys/firmware/devicetree/base/serial-number \
-        /proc/device-tree/serial-number
-      do
-        if [ -r "$f" ]; then
-          serial="$(tr -d '\000' < "$f" | tr -d '\n\r')"
-          [ -n "$serial" ] && break
-        fi
-      done
+      license_file="/home/kiosk/.local/radiantwave/license.txt"
+      desired=""
+      if [ -r "$license_file" ]; then
+        desired="$(tr -d '[:space:]' < "$license_file" \
+          | tr '[:upper:]' '[:lower:]' \
+          | tr -cd 'a-z0-9')"
+      fi
 
-      # Tailscale node names are RFC 1035 labels: lowercase, [a-z0-9-], <=63.
-      serial="$(printf '%s' "$serial" \
-        | tr '[:upper:]' '[:lower:]' \
-        | tr -c 'a-z0-9-' '-' \
-        | sed -e 's/-\{1,\}/-/g' -e 's/^-//' -e 's/-$//' \
-        | cut -c1-63)"
-      [ -n "$serial" ] || serial="radiantwave-unknown"
+      if [ -z "$desired" ]; then
+        # Fallback before the kiosk has a license key: hardware serial.
+        serial=""
+        for f in \
+          /sys/class/dmi/id/product_serial \
+          /sys/class/dmi/id/board_serial \
+          /sys/firmware/devicetree/base/serial-number \
+          /proc/device-tree/serial-number
+        do
+          if [ -r "$f" ]; then
+            serial="$(tr -d '\000' < "$f" | tr -d '\n\r')"
+            [ -n "$serial" ] && break
+          fi
+        done
+        serial="$(printf '%s' "$serial" \
+          | tr '[:upper:]' '[:lower:]' \
+          | tr -c 'a-z0-9-' '-' \
+          | sed -e 's/-\{1,\}/-/g' -e 's/^-//' -e 's/-$//' \
+          | cut -c1-63)"
+        [ -n "$serial" ] || serial="radiantwave-unknown"
+        desired="$serial"
+      fi
 
-      # Already joined? Bail out early. This is what makes the periodic
-      # re-invocation from the timer below cheap and safe to run forever.
-      # The JSON is pretty-printed with a space, so allow optional whitespace.
       state="$(tailscale status --json 2>/dev/null \
-        | sed -n 's/.*"BackendState": *"\([A-Za-z]*\)".*/\1/p')"
+        | sed -n 's/.*"BackendState": *"\([A-Za-z]*\)".*/\1/p' | head -n1 || true)"
       if [ "$state" = "Running" ]; then
-        echo "radiantwave-tailscale-auth: already joined as '$serial'"
+        current_host="$(tailscale status --json 2>/dev/null \
+          | sed -n 's/.*"HostName": *"\([^"]*\)".*/\1/p' | head -n1 || true)"
+        if [ "$current_host" != "$desired" ]; then
+          echo "radiantwave-tailscale-auth: renaming node '$current_host' -> '$desired'"
+          tailscale set --hostname="$desired" || exit 1
+        else
+          echo "radiantwave-tailscale-auth: already joined as '$desired'"
+        fi
         exit 0
       fi
 
-      echo "radiantwave-tailscale-auth: joining as '$serial' (state: ''${state:-unknown})"
+      echo "radiantwave-tailscale-auth: joining as '$desired' (state: ''${state:-unknown})"
       for _ in $(seq 1 30); do
         if tailscale up \
              --auth-key=${pkgs.lib.escapeShellArg headscaleAuthKey} \
              --login-server=https://hs.radiantwavetech.com \
-             --hostname="$serial" \
+             --hostname="$desired" \
              --accept-dns=false
         then
           echo "radiantwave-tailscale-auth: connected"
@@ -182,17 +195,6 @@ in
         sleep 2
       done
 
-      # Best-effort by design: do NOT exit non-zero here.
-      #
-      # This unit is part of the new generation that switch-to-configuration
-      # starts, and *any* failing unit among those aborts the switch with
-      # status 4/NOPERMISSION. While the preauth key was expired that is exactly
-      # what happened: this unit failed, which failed `switch-to-configuration`,
-      # which failed nixos-upgrade.service -- so the tailscale key silently
-      # stopped *all* system upgrades on the fleet every 10 minutes.
-      #
-      # The retry timer below is what actually recovers the join, so a failed
-      # attempt here must never take down the system switch with it.
       echo "radiantwave-tailscale-auth: could not join tailnet after retries;" >&2
       echo "radiantwave-tailscale-auth: leaving the join to the retry timer" >&2
       exit 0
@@ -283,37 +285,6 @@ in
 
   services.getty.autologinUser = "kiosk";
 
-  # --- The Home Startup Script ---
-  environment.loginShellInit = ''
-   if [ "$(tty)" = "/dev/tty1" ]; then
-      export GODEBUG=netdns=cgo
-      export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
-
-      # Smart Network Wait
-      for i in {1..10}; do
-        if ${pkgs.iputils}/bin/ping -c 1 8.8.8.8 &> /dev/null; then
-          break
-        fi
-        sleep 1
-      done
-
-      # Graphics fixes
-      export SDL_VIDEODRIVER=wayland
-      export QT_QPA_PLATFORM=wayland
-      export XDG_SESSION_TYPE=wayland
-      export WLR_RENDERER=pixman
-      export WLR_NO_HARDWARE_CURSORS=1
-
-      # Pin system audio to 100% and unmute before launching RadiantWave
-      ${pkgs.systemd}/bin/systemctl --user start radiantwave-audio-init.service || true
-
-      # Release the splash screen right before the compositor takes over the display
-      sudo -n plymouth quit --wait || true
-
-      exec dbus-run-session cage -- ${launchBin} -d -s > /tmp/home.log 2>&1
-    fi
-  '';
-
   ############################################################
   # Service configuration
   ############################################################
@@ -332,7 +303,7 @@ in
   # system config. Ordered after PipeWire/WirePlumber; the retry loop covers
   # sink readiness at boot. Pins every connected sink (not just the default)
   # and unmutes them, so switching the default sink never changes the volume.
-  # RadiantWave's loginShellInit waits on this before exec'ing cage.
+  # The kiosk loginShellInit waits on this before launching RadiantWave.
   systemd.user.services.radiantwave-audio-init = {
     description = "Pin all system audio sinks to 100% and unmute";
     after = [ "pipewire.service" "wireplumber.service" ];
