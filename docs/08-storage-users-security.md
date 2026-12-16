@@ -37,8 +37,7 @@ migration behavior; do not change it when upgrading packages.
 
 ## Hardware report (`facter.json`)
 
-x86 configurations use `nixos-facter-modules` with `facter.reportPath =
-./facter.json`. That JSON is a hardware report captured on the Intel NUC 14
+x86 configurations use `nixos-facter-modules` with `facter.reportPath = ./facter.json`. That JSON is a hardware report captured on the Intel NUC 14
 reference machine; it currently describes all x86 variants including the
 commercial box. `configuration.nix` also adds the expected kernel modules
 (`nvme`, `xhci_pci`, `ahci`, `usbhid`, `usb_storage`, `sd_mod`, `i915`, `drm`,

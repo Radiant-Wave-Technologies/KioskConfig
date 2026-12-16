@@ -197,7 +197,7 @@ On the infrastructure droplet:
 ssh nclack@157.245.124.103
 
 # Inspect Headscale
-sudo? no; use docker:
+Use docker on the host:
 docker exec headscale headscale nodes list
 docker exec headscale headscale users list
 docker exec headscale headscale preauthkeys list

@@ -57,7 +57,7 @@ kiosk user can release the splash but has no general passwordless root. The
 `--wait` flag ensures Plymouth finishes releasing DRM/KMS before the app opens
 the display device.
 
-## Getter autologin and the kiosk session
+## Getty autologin and the kiosk session
 
 `services.getty.autologinUser = "kiosk"` logs the `kiosk` user in on `tty1`
 automatically. `configuration.nix` no longer defines a login-shell script
