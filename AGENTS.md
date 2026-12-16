@@ -133,7 +133,7 @@ git push origin dev  && git push archive dev
 - **Auto-update**: `system.autoUpgrade` runs every 10 min (`*:00/10`) with `--refresh --impure`, operation `switch`, no auto-reboot. A `radiantwave-backup` rsync runs before each attempt. The health-check/rollback service is written but commented out in `configuration.nix`.
 - **Live app updater**: each config's `radiantwaveUpdaterModule` points at a per-arch manifest — x86 uses `<repo>/manifest.json`, RPi uses `<repo>/aarch64-manifest.json` (via the `manifestFile` arg). A 2-min timer polls it and fetches the announced closure from the channel's Attic repo. RPi live updates require RadiantWave CI to publish both an aarch64 closure and `aarch64-manifest.json`; until then the RPi stays on the baked baseline.
 - **App closure comes from Attic**: both channels (`radiantwave`, `radiantwave-dev`) are configured as trusted substituters in `configuration.nix`, so the baked app and its updates are substituted, never compiled, on the homes. nixpkgs deps still come from cache.nixos.org.
-- **Secrets**: no plaintext secrets in-tree. Encrypted age secrets live in `secrets/` (public key in `secrets/age.pub`; ciphertexts committed); the fleet age identity is the GitHub Actions secret `KIOSK_AGE_KEY` for CI image builds and `/var/lib/radiantwave-secrets/age.key` on homes. `autoUpgrade` picks up rotated ciphertexts from the flake revision without any CI secret change; `configuration.nix` decrypts on demand at runtime. See `secrets/README.md` for rotation and first-time key provisioning. Never commit `secrets/*.key` or plaintext values. If either repo goes private, re-add auth via `nix.settings.access-tokens` in `configuration.nix`.
+- **Secrets**: no plaintext secrets in-tree and no age identity in images or the Nix store. Kiosks request a single-use, short-lived Headscale preauth key from the portal endpoint `/api/v1/machines/tailnet-key` (using the local license key + email) only when enrolling; the portal holds the Headscale API credential. If either repo goes private, re-add auth via `nix.settings.access-tokens` in `configuration.nix`.
 - **App inputs**: there are none. Do not re-add a pinned `radiantwave` flake input or an `appVersion`; that is exactly what drifted from the published releases. The manifest is the source of truth.
 - **SSH keys on machines are inbound-only** (`authorizedKeys` for admin access); outbound git is HTTPS. The root key in `zero-touch-installer.nix` must stay in sync with `myKey` in `configuration.nix`.
 
@@ -141,8 +141,6 @@ git push origin dev  && git push archive dev
 
 - `flake.nix` — entry point: inputs, the `channel` dev/prod selector, builders (`mkHomeSystem`, `mkRpiHomeSystem`, `mkIso`), all system definitions, facter report wiring
 - `configuration.nix` — shared NixOS config (packages, services, kiosk user, auto-upgrade, health check, VM variant)
-- `secrets.nix` — installs the fleet age identity on CI-built images (`KIOSK_AGE_KEY`, write-if-missing only)
-- `secrets/` — age-encrypted secret ciphertexts, public key, and rotation README
 - `zero-touch-installer.nix` — parameterized USB installer module used by all three ISOs
 - `disk-config.nix` — NVMe disk layout (NUC)
 - `commercial-disk-config.nix` — SATA disk layout (commercial HW)

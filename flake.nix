@@ -53,14 +53,6 @@
 
       revision = self.rev or self.dirtyRev or null;
 
-      # Fleet age identity used by ./secrets.nix to decrypt the encrypted
-      # secrets committed in ./secrets/. CI passes it from the GitHub Actions
-      # `KIOSK_AGE_KEY` secret when building ISO/SD images, so newly installed
-      # homes get the key on first activation. Evaluations on an already-running
-      # home (autoUpgrade) do not set this variable; the key already lives in
-      # /var/lib/radiantwave-secrets/age.key and is left untouched.
-      kioskAgeKey = nixpkgs.lib.strings.trim (builtins.getEnv "KIOSK_AGE_KEY");
-
       # DEV/PROD CHANNEL SELECTOR — the single block that differs between the
       # `main` and `dev` branches. Everything downstream (the four configs, the
       # ISOs, the updater module) is identical on both branches and pulls from
@@ -141,7 +133,7 @@
           inherit system;
 
           specialArgs = {
-            inherit upgradeFlakeRef kioskAgeKey;
+            inherit upgradeFlakeRef;
             radiantwaveApp = publishedApp "manifest.json";
             radiantwavePlymouth = mkRadiantwavePlymouth;
           };
@@ -152,7 +144,6 @@
               networking.hostName = hostName;
               system.configurationRevision = revision;
             }
-            ./secrets.nix
             ./configuration.nix
             ./kiosk-display.nix
             ./radiantwave-updater.nix
@@ -176,7 +167,7 @@
       }:
         nixos-raspberrypi.lib.nixosSystem {
           specialArgs = {
-            inherit upgradeFlakeRef kioskAgeKey;
+            inherit upgradeFlakeRef;
             inherit nixos-raspberrypi;
             radiantwaveApp = publishedApp "aarch64-manifest.json";
             radiantwavePlymouth = mkRadiantwavePlymouth;
@@ -192,7 +183,6 @@
                 raspberry-pi-5.display-vc4
               ];
             })
-            ./secrets.nix
             ./configuration.nix
             ./kiosk-display.nix
             ./radiantwave-updater.nix

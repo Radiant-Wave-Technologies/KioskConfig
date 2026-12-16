@@ -15,18 +15,6 @@ let
     else "/run/current-system/sw/bin/radiantwave";
   myKey = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4qWNZnYU5JaqR9c2qh6oFZktzVNBOx42PfDaGofCL6 cnclack@pm.me macbook" ];
 
-  # Headscale preauth key, encrypted to the fleet age key in ./secrets/age.pub.
-  # The ciphertext is committed and baked into every system generation; the
-  # service decrypts it only when it actually needs to join the tailnet. See
-  # ./secrets/README.md for rotation. The key must be reusable with a long
-  # expiry (1 year is good), created with:
-  #   headscale preauthkeys create --user <user-id> --reusable --expiration 8760h
-  #
-  # A single-use key only ever enrolls one node, which would mean a fresh key
-  # plus a rebuild for every home that joins the fleet. A reusable key lets any
-  # number of homes enroll unattended, and the timer below retries the join so
-  # a node that misses its window at boot heals on its own.
-  headscaleAuthKeyFile = ./secrets/headscale-auth-key.age;
 in
 {
   ############################################################
@@ -110,12 +98,9 @@ in
   # to the hardware serial before provisioning. This lets support map an email
   # or license key to the node and its tailnet IP.
   #
-  # The preauth key is encrypted at rest in ./secrets/headscale-auth-key.age
-  # and decrypted on demand with the fleet age key at
-  # /var/lib/radiantwave-secrets/age.key (see secrets.nix). Rotating the secret
-  # in the repo is enough: autoUpgrade picks up the new ciphertext from the
-  # flake revision, so no image rebuild or SSH touch is needed for existing
-  # homes.
+  # No Headscale credential is stored on the kiosk. When a node needs to enroll,
+  # it asks the portal for a single-use short-lived key using its local license
+  # key and email; the portal mints it via the Headscale API.
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "client";
@@ -136,18 +121,30 @@ in
       # so the timer below can trigger it again. The script is idempotent, so
       # re-running it on an already-joined home is a cheap no-op.
     };
-    path = [ pkgs.tailscale pkgs.age pkgs.coreutils pkgs.gnused pkgs.gnugrep ];
+    path = [ pkgs.tailscale pkgs.sqlite pkgs.curl pkgs.jq pkgs.coreutils pkgs.gnused pkgs.gnugrep ];
     script = ''
       set -eu
 
-      license_file="/home/kiosk/.local/radiantwave/license.txt"
-      desired=""
-      if [ -r "$license_file" ]; then
-        desired="$(tr -d '[:space:]' < "$license_file" \
-          | tr '[:upper:]' '[:lower:]' \
-          | tr -cd 'a-z0-9')"
-      fi
+      base_dir="/home/kiosk/.local/radiantwave"
+      db="$base_dir/radiantwave.db"
+      license_file="$base_dir/license.txt"
+      license_raw=""
+      email=""
 
+      if [ -r "$license_file" ]; then
+        license_raw="$(tr -d '[:space:]' < "$license_file")"
+      fi
+      if [ -r "$db" ]; then
+        if [ -z "$license_raw" ]; then
+          license_raw="$(${pkgs.sqlite}/bin/sqlite3 "$db" \
+            "select value from system_kv where key='license_key' limit 1;" 2>/dev/null || true)"
+        fi
+        email="$(${pkgs.sqlite}/bin/sqlite3 "$db" \
+          "select value from system_kv where key='email_address' limit 1;" 2>/dev/null || true)"
+      fi
+      email="$(printf '%s' "$email" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+
+      desired="$(printf '%s' "$license_raw" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
       if [ -z "$desired" ]; then
         # Fallback before the kiosk has a license key: hardware serial.
         serial=""
@@ -185,36 +182,47 @@ in
         exit 0
       fi
 
-      # Decrypt only when we actually need to join. The ciphertext comes from
-      # the current system generation (so a flake update rotates it), and the
-      # age identity stays outside the Nix store in /var/lib.
-      age_key_file=${pkgs.lib.escapeShellArg config.radiantwaveSecrets.ageKeyPath}
-      if [ ! -r "$age_key_file" ]; then
-        echo "radiantwave-tailscale-auth: missing age key at $age_key_file" >&2
-        exit 1
+      if [ -z "$license_raw" ] || [ -z "$email" ]; then
+        echo "radiantwave-tailscale-auth: waiting for license key and email before joining" >&2
+        exit 0
       fi
-      auth_key="$(${pkgs.age}/bin/age --decrypt --identity "$age_key_file" ${headscaleAuthKeyFile})" || {
-        echo "radiantwave-tailscale-auth: failed to decrypt ${headscaleAuthKeyFile}" >&2
-        exit 1
-      }
+
+      # Ask the portal for a single-use, 10-minute Headscale preauth key. The
+      # portal holds the Headscale API credential; the key is never persisted.
+      payload="$(${pkgs.jq}/bin/jq -nc \
+        --arg email "$email" --arg licenseKey "$license_raw" \
+        '{email: $email, licenseKey: $licenseKey}')"
+      response=""
+      if ! response="$(${pkgs.curl}/bin/curl -fsS \
+        --connect-timeout 5 --max-time 10 \
+        -X POST -H 'Content-Type: application/json' --data "$payload" \
+        'https://www.radiantwavetech.com/api/v1/machines/tailnet-key' 2>/dev/null)"
+      then
+        echo "radiantwave-tailscale-auth: portal key request failed; will retry" >&2
+        exit 0
+      fi
+      auth_key="$(printf '%s' "$response" \
+        | ${pkgs.jq}/bin/jq -r '.key // empty' 2>/dev/null || true)"
       if [ -z "$auth_key" ]; then
-        echo "radiantwave-tailscale-auth: decrypted headscale auth key is empty" >&2
-        exit 1
+        echo "radiantwave-tailscale-auth: portal returned no tailnet key; will retry" >&2
+        exit 0
       fi
 
       echo "radiantwave-tailscale-auth: joining as '$desired' (state: ''${state:-unknown})"
-      for _ in $(seq 1 30); do
+      for _ in $(seq 1 5); do
         if tailscale up \
              --auth-key="$auth_key" \
              --login-server=https://hs.radiantwavetech.com \
              --hostname="$desired" \
              --accept-dns=false
         then
+          unset auth_key
           echo "radiantwave-tailscale-auth: connected"
           exit 0
         fi
         sleep 2
       done
+      unset auth_key
 
       echo "radiantwave-tailscale-auth: could not join tailnet after retries;" >&2
       echo "radiantwave-tailscale-auth: leaving the join to the retry timer" >&2
