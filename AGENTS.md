@@ -149,5 +149,6 @@ git push origin dev  && git push archive dev
 - `assets/` — logo and splash image
 - `plymouth-theme/` — boot splash theme
 - `tools/find_systems.zsh` — subnet sweep for fleet inventory over SSH
+- `README.md` and `docs/` — operator and architecture wiki; keep docs/current when behavior changes
 - `build-rpi.sh` — containerized RPi SD-image build helper
 - `PLAN-*.md`, `report.md`, `timeline.csv`, `kiosk-url-changes.csv` — planning/history notes, not configuration
