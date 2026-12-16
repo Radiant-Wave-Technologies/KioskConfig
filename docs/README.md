@@ -53,6 +53,9 @@ The pages are written for two audiences:
     credentials, adding hardware, and debugging.
 12. [Glossary and FAQ](12-glossary-and-faq.md) — plain-language definitions of
     every term used in this wiki and answers to common questions.
+13. [Support Troubleshooting (Staff Phone Workflow)](13-support-troubleshooting.md)
+    — a "what's your problem?" decision guide for staff helping customers over
+    the phone, safe remote checks, and when/how to report a genuine bug.
 
 ## The shortest possible summary
 

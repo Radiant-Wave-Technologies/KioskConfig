@@ -29,6 +29,7 @@ The complete, in-depth documentation lives in [`docs/`](docs/README.md):
 - [Zero-Touch Installation](docs/10-zero-touch-install.md)
 - [Operations Runbook](docs/11-operations-runbook.md)
 - [Glossary and FAQ](docs/12-glossary-and-faq.md)
+- [Support Troubleshooting (Staff Phone Workflow)](docs/13-support-troubleshooting.md)
 
 The same wiki is also available read-only in the RadiantWave portal admin
 panel at `/admin/wiki`.
